@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { activate, addAuthor, as, catchRedirect, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, addAuthor, as, catchRedirect, form, jsonRequest, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 import { published } from "./stubs/qstash.mjs";
 
 // The daily limit on campaign emails (lib/send-limit.js), with a start of 4 so each case sends a handful. Sends go through
@@ -66,6 +66,7 @@ before(async () => {
 		admin: await import("../app/admin/actions.js"),
 		sendBatchRoute: await import("../app/api/jobs/send-batch/route.js"),
 		sendLimit: await import("../lib/send-limit.js"),
+		cronRoute: await import("../app/api/cron/clicksender/route.js"),
 		runAction: (await import("../lib/actions/run-action.js")).runAction,
 		Account: (await import("../models/Account.js")).default,
 		Campaign: (await import("../models/Campaign.js")).default,
@@ -175,5 +176,28 @@ describe("raising", () => {
 
 		assert.equal((await as(admin, () => m.admin.saveLimits(null, limits("")))).ok, true);
 		assert.equal(await dailyLimit(user), undefined, "empty goes back to the start");
+	});
+});
+
+describe("the hourly cron", () => {
+	test("Clicksender's own cron runs only with CRON_SECRET, and raises the limits sends that went out well earned", async () => {
+		const CRON_SECRET = "clicksender-cron-secret-0123456789";
+		const call = (authorization) =>
+			m.cronRoute.GET(new Request("http://localhost:3000/api/cron/clicksender", { headers: authorization ? { authorization } : {} }));
+		assert.equal((await withEnv({ CRON_SECRET: "" }, () => call(`Bearer ${CRON_SECRET}`))).status, 503, "never open without one");
+		const user = await setup("limit-cron@example.com", 3);
+		await sentIssue(user, 2);
+		await withEnv({ CRON_SECRET }, async () => {
+			for (const authorization of [undefined, CRON_SECRET, `Bearer ${CRON_SECRET}x`, "Bearer someone-elses-secret-0123456789"]) {
+				assert.equal((await call(authorization)).status, 401, String(authorization));
+			}
+			assert.equal(await dailyLimit(user), undefined);
+			const response = await call(`Bearer ${CRON_SECRET}`);
+			assert.equal(response.status, 200);
+			const { ownSes, sendLimits } = await response.json();
+			assert.equal(typeof ownSes.checked, "number", "customers' own Amazon SES connections");
+			assert.ok(sendLimits.raised >= 1, "and the daily limits");
+		});
+		assert.equal(await dailyLimit(user), START * 2);
 	});
 });
