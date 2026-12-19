@@ -1,4 +1,4 @@
-// What MailCheap Cloud's marketing site shows on shared pages, resolved like lib/site-extensions.js (to
+// What Clicksender's marketing site shows on shared pages, resolved like lib/site-extensions.js (to
 // components/marketing/SiteExtensions.jsx). The open source has none of them: each is null and renders nothing.
 // SiteAnalytics also counts the steps shared markup names with data-goal attributes. SupportChat, the chat on signed-in
 // dashboard pages, opens in place from links to siteExtensions.supportChatPath and renders [data-support-chat]. WhatsNew,

@@ -48,7 +48,7 @@ export default function SenderAddressesPage() {
 				builds its own reputation with inboxes. On the <LinkApp href="/domains">Domains page</LinkApp>, under Add your domain, type
 				the domain and the address&apos;s name before the @.
 				{isCloud() &&
-					" Adding a domain needs a plan, and it has to be one you own: a subdomain from a free subdomain service, like duckdns.org, can't send from MailCheap, and neither can a domain on a list of known spam or throwaway domains."}
+					" Adding a domain needs a plan, and it has to be one you own: a subdomain from a free subdomain service, like duckdns.org, can't send from Clicksender, and neither can a domain on a list of known spam or throwaway domains."}
 				{hasOwnHost && (
 					<>
 						{" "}
@@ -90,7 +90,7 @@ export default function SenderAddressesPage() {
 
 			<h2 id="dns-checks">When a record changes</h2>
 			<p>
-				Your email provider checks your records to verify the domain, and may not notice when one changes later. So MailCheap also
+				Your email provider checks your records to verify the domain, and may not notice when one changes later. So Clicksender also
 				looks at them itself: when you click Check now, every day once the domain is verified, and before a test email or a send
 				when it hasn&apos;t looked in the last hour.
 			</p>

@@ -35,7 +35,7 @@ export default function SendingPage() {
 					readers for each <Link href={getHelpHref("writing", "sections")}>section</Link>: one whose segment was deleted waits until
 					you pick who sees it;
 				</li>
-				<li>the unsubscribe link, which MailCheap adds to every issue written in the editor;</li>
+				<li>the unsubscribe link, which Clicksender adds to every issue written in the editor;</li>
 				<li>a size under 100 KB, since Gmail cuts off longer emails;</li>
 				<li>
 					a postal address, set in the <LinkApp href="/newsletters/sender">newsletter&apos;s settings</LinkApp>;
@@ -56,7 +56,7 @@ export default function SendingPage() {
 			</p>
 			<ul>
 				<li>
-					a <Link href={getHelpHref("writing", "first-name")}>merge tag</Link> MailCheap doesn&apos;t fill in, like one from another
+					a <Link href={getHelpHref("writing", "first-name")}>merge tag</Link> Clicksender doesn&apos;t fill in, like one from another
 					platform, which goes out as written;
 				</li>
 				<li>
@@ -90,7 +90,7 @@ export default function SendingPage() {
 					<p>
 						Inboxes deliver email best without a few habits: a subject in capital letters, a row of exclamation marks, phrases like
 						&ldquo;100% free&rdquo; or &ldquo;act now&rdquo;, a subject starting with Re: when it isn&apos;t a reply, or a link
-						shortener like bit.ly. When you send or schedule an issue that has one, MailCheap shows you the tips first: the words
+						shortener like bit.ly. When you send or schedule an issue that has one, Clicksender shows you the tips first: the words
 						they&apos;re about, highlighted, what to change, and a button to edit them. Change them, or send or schedule it as it
 						is. Most issues get none and go straight out. A web-only issue goes to no inbox, so it gets none either.
 					</p>
@@ -231,7 +231,7 @@ export default function SendingPage() {
 				sent stays sent. Resume sends the rest, after checking your account again.
 			</p>
 			<p>
-				MailCheap pauses a send by itself when too many of its emails bounce, get marked as spam or are refused by inboxes.{" "}
+				Clicksender pauses a send by itself when too many of its emails bounce, get marked as spam or are refused by inboxes.{" "}
 				<Link href={getHelpHref("deliverability", "pauses")}>Bounces, complaints and pauses</Link>
 			</p>
 
@@ -240,15 +240,15 @@ export default function SendingPage() {
 					<h2 id="content-check">The content check</h2>
 					<p>
 						Before an issue goes out, an automated check reads its subject, its author&apos;s name, the author bio on your website and
-						its content, who it&apos;s from and what MailCheap knows of your list, never your contacts&apos; addresses or your authors&apos;
+						its content, who it&apos;s from and what Clicksender knows of your list, never your contacts&apos; addresses or your authors&apos;
 						emails: as you send or schedule it, and again as it goes out if it changed since. It reads all of it, however long,
-						as a mail app shows it. It looks for what MailCheap doesn&apos;t
+						as a mail app shows it. It looks for what Clicksender doesn&apos;t
 						send, like phishing, scams, explicit content, banned products, casino and betting promotions or email to people who never
 						signed up. Almost every issue
 						goes straight out.
 					</p>
 					<p>
-						When an issue needs a second look, its send waits and its page says In review: a person at MailCheap looks at it,
+						When an issue needs a second look, its send waits and its page says In review: a person at Clicksender looks at it,
 						then sends it as you wrote it or tells you why it can&apos;t go out. We typically reply within {REVIEW_REPLY_HOURS} hours. You get an email
 						when it&apos;s in review and when it&apos;s on its way, the bell in the dashboard says so too, and a card on your{" "}
 						<LinkApp href="/">overview</LinkApp>, the <LinkApp href="/campaigns">campaigns page</LinkApp> and the issue&apos;s page
@@ -264,7 +264,7 @@ export default function SendingPage() {
 						The check also reads your own welcome, confirmation and last-chance emails when you save them. If one looks clearly
 						harmful, the <LinkApp href="/newsletters/welcome">Welcome email</LinkApp>,{" "}
 						<LinkApp href="/newsletters/signups">Confirm signups</LinkApp> or <LinkApp href="/newsletters/cleanup">List cleanup</LinkApp>{" "}
-						page says In review until a person at MailCheap looks at it. Meanwhile, MailCheap&apos;s own confirmation and last-chance
+						page says In review until a person at Clicksender looks at it. Meanwhile, Clicksender&apos;s own confirmation and last-chance
 						emails go out instead, and new subscribers get no welcome email. If it can&apos;t go out, you get an email saying why, and
 						changing it has it checked again.
 					</p>
@@ -275,14 +275,14 @@ export default function SendingPage() {
 					</p>
 					<h3 id="newsletter-review">Before a newsletter&apos;s first issues</h3>
 					<p>
-						Before a newsletter&apos;s first issues go out, MailCheap also looks at who sends it, as you send or schedule one: the
+						Before a newsletter&apos;s first issues go out, Clicksender also looks at who sends it, as you send or schedule one: the
 						newsletter, its author, its addresses and website, your list, and your account&apos;s sign-up and payment details. It
-						never reads your contacts&apos; addresses, and only MailCheap&apos;s team sees your payment details. Almost every
+						never reads your contacts&apos; addresses, and only Clicksender&apos;s team sees your payment details. Almost every
 						newsletter goes straight out. When the
 						look takes a little longer, its issue waits and its card says it&apos;s being checked, usually for a few minutes, then it
 						goes out on its own. Once it has sent a few issues to its readers with good numbers, or a person approved it, it&apos;s
 						only looked at again when who sends it changes, like a new from address or website, or when its list grows a lot. A
-						person at MailCheap can also take another look at any time, and you get an email when they do.
+						person at Clicksender can also take another look at any time, and you get an email when they do.
 					</p>
 					<p>
 						When a person takes a look, its issues wait and you know right away, even for an issue scheduled days ahead: you get an
@@ -298,7 +298,7 @@ export default function SendingPage() {
 					</p>
 					<p>
 						If we can&apos;t take your newsletter on board, its issues stay unsent. While your account is new, before your second issue
-						and before your plan renews, a person at MailCheap reviews whether to cancel your plan and refund your payment in full,
+						and before your plan renews, a person at Clicksender reviews whether to cancel your plan and refund your payment in full,
 						unless another of your newsletters was approved. Chat with us anytime.{" "}
 						<Link href={getHelpHref("plans", "first-payment")}>Your first payment</Link>
 					</p>
@@ -313,7 +313,7 @@ export default function SendingPage() {
 					/>
 					<h3 id="readers-only">When an issue goes on to your readers</h3>
 					<p>
-						As an issue goes out, MailCheap sees how its first Gmail readers open it. When they barely do, the rest of it goes on to
+						As an issue goes out, Clicksender sees how its first Gmail readers open it. When they barely do, the rest of it goes on to
 						your readers: people who opened, clicked or confirmed, signed up on your forms in the last {NEVER_ENGAGED.days} days, or
 						opened on the platform you imported them from. Everyone else gets your{" "}
 						<Link href={getHelpHref("list-cleanup", "last-chance-email")}>last-chance email</Link> instead, where a click keeps them,
@@ -325,11 +325,11 @@ export default function SendingPage() {
 					</p>
 					<p>
 						When even your readers barely open an issue, or a newsletter&apos;s first readers barely open another one within{" "}
-						{READERS_ONLY_DAYS} days, a person at MailCheap takes a look instead.
+						{READERS_ONLY_DAYS} days, a person at Clicksender takes a look instead.
 					</p>
 					<h3 id="in-review">A look during a send</h3>
 					<p>
-						Now and then, a person at MailCheap takes a look at an issue while it goes out, before the rest of it goes. Its page and
+						Now and then, a person at Clicksender takes a look at an issue while it goes out, before the rest of it goes. Its page and
 						a card on your <LinkApp href="/">overview</LinkApp> say it&apos;s in review, with Chat with us, you get an email, and we
 						typically reply within {REVIEW_REPLY_HOURS} hours. Once it&apos;s approved, it goes on where it stopped. A look about how
 						Gmail readers opened it is read again six hours later, and it goes on by itself if enough of them opened it by then. An
@@ -347,7 +347,7 @@ export default function SendingPage() {
 					<p>
 						We look at new newsletters before they send because we care about your deliverability: inboxes like Gmail and Outlook
 						get to know a newsletter by its first issues. When something could be better, we hold its issues and take a look first,
-						and tell you if we&apos;d change anything. It&apos;s part of how MailCheap keeps deliverability high for every newsletter.
+						and tell you if we&apos;d change anything. It&apos;s part of how Clicksender keeps deliverability high for every newsletter.
 					</p>
 				</>
 			)}
@@ -412,7 +412,7 @@ export default function SendingPage() {
 				Each link in your emails says where its visits come from, so Google Analytics, Shopify and other analytics tools show
 				the visits and sales each issue brings: utm_source is your newsletter&apos;s slug, utm_medium is email, and utm_campaign
 				is the issue&apos;s slug, the end of its web page&apos;s address, or an automated email&apos;s subject. A link with
-				parameters of its own, like ?ref= or your own utm_campaign, goes out as you wrote it, and MailCheap&apos;s links, like
+				parameters of its own, like ?ref= or your own utm_campaign, goes out as you wrote it, and Clicksender&apos;s links, like
 				the one to unsubscribe, get none.
 			</p>
 			<p>
@@ -447,7 +447,7 @@ export default function SendingPage() {
 			<p>
 				Recipients lists everyone an issue went to and what each did with it: when it reached them, when they
 				first opened and clicked it, the links they clicked, and whether it bounced, they marked it as spam or they unsubscribed
-				through it. Not delivered and Bounced show a short line from their inbox when MailCheap has one, the same line on that
+				through it. Not delivered and Bounced show a short line from their inbox when Clicksender has one, the same line on that
 				contact&apos;s page. Pick Opened, Clicked or Didn&apos;t open to see only them, and Not delivered, Bounced or Unsubscribed once
 				someone is there. People come in the order they joined your list, and each one opens their contact&apos;s page. An
 				unsubscribe counts for the latest issue they got, and a contact you deleted shows without their address.

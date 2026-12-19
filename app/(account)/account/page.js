@@ -14,7 +14,7 @@ import { DELETION_GRACE_DAYS, getDeletionBlockers } from "@/lib/account-deletion
 import { hasActiveSubscription } from "@/lib/account-state";
 import { MAX_NAME_LENGTH, hasGoogleSignIn } from "@/lib/accounts";
 import { requireAccount } from "@/lib/auth";
-import { isCloud } from "@/lib/config";
+import { getSiteLinks, isCloud } from "@/lib/config";
 import { formatDate } from "@/lib/format";
 import { gravatarHash } from "@/lib/gravatar";
 import { CHANGE_PLAN_PATH, getAccountLimits, getAccountPlan, getPlanFitNote } from "@/lib/plans";
@@ -92,11 +92,13 @@ function CardBilling({ account, subscribers }) {
 }
 
 function CardLegal() {
+	const { dpa } = getSiteLinks();
+	if (!dpa) return null;
 	return (
 		<CardSettings title="Legal" stagger={3}>
 			<RowSettings label="Data processing" hint="GDPR Article 28 agreement for your subscribers, with EU standard contractual clauses.">
 				<Button asChild variant="outline" size="sm">
-					<a href="/dpa" target="_blank" rel="noopener noreferrer">
+					<a href={dpa} target="_blank" rel="noopener noreferrer">
 						Data processing agreement
 						<ExternalLink className="size-3.5 opacity-60" />
 					</a>

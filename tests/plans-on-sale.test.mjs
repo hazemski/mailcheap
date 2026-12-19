@@ -4,9 +4,9 @@ import { createElement } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { activate, as, callApi, catchRedirect, form, listPlanPrices, mockStripe, readLookupKeys, signIn, startTestApp } from "./helpers/app.mjs";
 
-// Which plans MailCheap offers comes from Stripe: a plan shows on the pricing pages, the paywall and billing, and can be
+// Which plans Clicksender offers comes from Stripe: a plan shows on the pricing pages, the paywall and billing, and can be
 // picked, only once Stripe has both of its prices at lib/plans.js's amounts. This Stripe starts with the five plans
-// MailCheap had before Ultra, then Ultra's prices arrive. The tests run in order: lib/stripe.js keeps what it read.
+// Clicksender had before Ultra, then Ultra's prices arrive. The tests run in order: lib/stripe.js keeps what it read.
 let app;
 let m;
 let calls;
@@ -17,7 +17,7 @@ async function stripeApi({ method, path, query, body }) {
 	if (stripeState === "down") return { status: 400, error: { type: "invalid_request_error", message: "Stripe is having a bad day" } };
 	if (method === "GET" && path === "/v1/prices") {
 		const list = await listPlanPrices(query);
-		return { ...list, data: list.data.filter(({ lookup_key }) => stripeState === "with ultra" || !lookup_key.startsWith("mailcheap_ultra_")) };
+		return { ...list, data: list.data.filter(({ lookup_key }) => stripeState === "with ultra" || !lookup_key.startsWith("clicksender_ultra_")) };
 	}
 	if (method === "POST" && path === "/v1/checkout/sessions") return { id: "cs_sale", object: "checkout.session", url: "https://checkout.stripe.com/c/pay/cs_sale" };
 	return { status: 404, error: { type: "invalid_request_error", message: `No mock for ${method} ${path}` } };
@@ -81,10 +81,10 @@ describe("Ultra without its prices in Stripe", () => {
 		assert.deepEqual(plans.map(({ id }) => id), ["starter", "growth", "pro", "scale", "max"]);
 		assert.deepEqual(
 			priceLists().flatMap(({ query }) => readLookupKeys(query)),
-			m.plans.PLANS.flatMap(({ id }) => [`mailcheap_${id}_monthly`, `mailcheap_${id}_yearly`]),
+			m.plans.ALL_PLANS.flatMap(({ id }) => [`clicksender_${id}_monthly`, `clicksender_${id}_yearly`]),
 			"every plan's two prices"
 		);
-		assert.equal(priceLists().length, 2, "Stripe takes 10 lookup keys a request: two for all twelve");
+		assert.equal(priceLists().length, 2, "Stripe takes 10 lookup keys a request: two for all eighteen");
 
 		const pricing = m.pricing.getPricing("ultra", plans);
 		assert.deepEqual(pricing.plans.map(({ id }) => id), ["starter", "growth", "pro", "scale", "max"]);
@@ -107,7 +107,16 @@ describe("Ultra without its prices in Stripe", () => {
 		await activate(paying);
 		const { key } = await createKey(paying);
 		const billing = await callApi("GET", "/api/v1/billing", { key });
-		assert.deepEqual(billing.body.plans.map(({ id }) => id), ["starter", "growth", "pro", "scale", "max"]);
+		assert.deepEqual(billing.body.plans.map(({ id }) => id), ["starter", "growth", "pro", "scale", "max"], "the own Amazon SES plans aren't offered");
+		const ownPlan = await callApi("POST", "/api/v1/billing/change-plan", { key, body: { plan: "own-starter" } });
+		assert.equal(ownPlan.status, 400, "and can't be bought");
+		process.env.OWN_SES_OFFERED = "true";
+		try {
+			const offered = await callApi("GET", "/api/v1/billing", { key });
+			assert.deepEqual(offered.body.plans.map(({ id }) => id), ["starter", "growth", "pro", "scale", "max", "own-starter", "own-growth", "own-pro"], "offered, with the plans for your own Amazon SES");
+		} finally {
+			delete process.env.OWN_SES_OFFERED;
+		}
 		const change = await callApi("POST", "/api/v1/billing/change-plan", { key, body: { plan: "ultra", interval: "year" } });
 		assert.equal(change.status, 400);
 		assert.deepEqual(change.body.error, {
@@ -125,7 +134,7 @@ describe("Ultra without its prices in Stripe", () => {
 		console.error = (...args) => logged.push(args.join(" "));
 		try {
 			const plans = await later(11, () => m.stripe.findPlansOnSale());
-			assert.deepEqual(plans.map(({ id }) => id), m.plans.PLAN_IDS);
+			assert.deepEqual(plans.map(({ id }) => id), m.plans.PLANS.map(({ id }) => id));
 			assert.equal(priceLists().length, 1);
 			assert.deepEqual(await m.stripe.findPlansOnSale(), plans, "kept for a minute");
 			assert.equal(priceLists().length, 1);
@@ -180,6 +189,6 @@ describe("Ultra with its prices in Stripe", () => {
 
 		const buyer = await signIn("ultra-buyer@example.com");
 		assert.equal(await checkout(buyer, "ultra"), "https://checkout.stripe.com/c/pay/cs_sale");
-		assert.equal(calls.findLast(({ path }) => path === "/v1/checkout/sessions").body.get("line_items[0][price]"), "price_mailcheap_ultra_yearly");
+		assert.equal(calls.findLast(({ path }) => path === "/v1/checkout/sessions").body.get("line_items[0][price]"), "price_clicksender_ultra_yearly");
 	});
 });

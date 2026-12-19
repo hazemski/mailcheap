@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Mail } from "lucide-react";
 import ButtonCheckDomain from "@/components/ButtonCheckDomain";
+import CardOwnSes from "@/components/CardOwnSes";
 import DialogRemoveDomain from "@/components/DialogRemoveDomain";
 import FormAddDomain from "@/components/FormAddDomain";
 import FormSwitchToDomain from "@/components/FormSwitchToDomain";
@@ -13,11 +14,13 @@ import TextStatus from "@/components/TextStatus";
 import { Button } from "@/components/ui/button";
 import { scoped } from "@/lib/account-scope";
 import { hasActiveSubscription } from "@/lib/account-state";
-import { getSharedDomain } from "@/lib/config";
+import { getSharedDomain, isCloud, isOwnSesOffered } from "@/lib/config";
 import { getDomainSetup, getDomainSummary } from "@/lib/domain-records";
 import { refreshDomains } from "@/lib/domains";
 import { getEmailProvider } from "@/lib/email-provider";
 import { getSenderPath } from "@/lib/newsletters";
+import { describeOwnSes } from "@/lib/own-ses";
+import { OWN_SES_POLICY, OWN_SES_REGIONS } from "@/lib/own-ses-rules";
 import { rootDomain } from "@/lib/root-domain";
 import {
 	getEmailDomain,
@@ -66,6 +69,8 @@ export default async function DomainsPage() {
 		hasPlan && verifiedDomain ? sharedNewsletters.filter(({ fromEmail }) => isOnSharedDomain(fromEmail, sharedDomain)) : [];
 	const sharedRows = sharedNewsletters.filter((newsletter) => !stillShared.includes(newsletter));
 	const current = newsletters.find(({ _id }) => String(_id) === String(selected?._id)) ?? null;
+	// On Clicksender, a plan's own Amazon SES: once there's a domain of its own to send from.
+	const ownSes = isCloud() && hasPlan && domains.length > 0 ? describeOwnSes(account, refreshed) : null;
 
 	return (
 		<>
@@ -84,6 +89,7 @@ export default async function DomainsPage() {
 						stagger={index + 1}
 					/>
 				))}
+				{ownSes && (ownSes.connected || isOwnSesOffered()) && <CardOwnSes ownSes={ownSes} regions={OWN_SES_REGIONS} policy={JSON.stringify(OWN_SES_POLICY, null, 2)} />}
 				{stillShared.map((newsletter, index) => (
 					<CardSharedAddress
 						key={String(newsletter._id)}

@@ -79,7 +79,7 @@ export default async function CampaignPage({ params, searchParams }) {
 			newsletter.archiveEnabled && campaign.archiveSlug ? getArchiveIssue(newsletter, campaign.archiveSlug) : null,
 			findCampaignHold(account, newsletter, campaign).catch(() => null),
 		]);
-		// Its card as the website shows it: its page's title, description and picture, or the card MailCheap draws.
+		// Its card as the website shows it: its page's title, description and picture, or the card Clicksender draws.
 		const webPage = issue && {
 			title: issue.subject,
 			description: issue.previewText,

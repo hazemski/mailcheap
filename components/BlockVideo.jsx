@@ -12,7 +12,7 @@ import { deleteBlock } from "@/lib/editor-undo-delete";
 import { VIDEO_LINK_ERROR, readVideoLink } from "@/lib/video-links";
 import { cn } from "@/lib/utils";
 
-// A video in the editor: its link to paste while it has none, then its picture with the play button MailCheap drew on
+// A video in the editor: its link to paste while it has none, then its picture with the play button Clicksender drew on
 // it (create_video_block), which readers click to watch it. A click selects it and shows Change link and Delete; its
 // size stays the email's 600×338, like the picture that goes out. Changing its link keeps the video until another one
 // is added: Escape, Cancel or a click elsewhere bring its picture back.

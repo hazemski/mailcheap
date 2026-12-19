@@ -24,7 +24,7 @@ import { published } from "./stubs/qstash.mjs";
 import { sent as sesEmails } from "./stubs/ses.mjs";
 
 // What a check during a send does with what it finds (lib/sending.js checkSend, lib/sending-checks.js), the sender a send
-// goes out from, and which contacts count as new. MailCheap Cloud's own check fills siteExtensions.sendCheck; these tests
+// goes out from, and which contacts count as new. Clicksender's own check fills siteExtensions.sendCheck; these tests
 // stand in for it, and without one nothing is checked.
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -149,7 +149,7 @@ test("every job route runs only what QStash signed", async () => {
 });
 
 describe("a check during a send", () => {
-	test("holds the rest of it for a person at MailCheap: its owner can't resume it, and an admin lets it go on", async () => {
+	test("holds the rest of it for a person at Clicksender: its owner can't resume it, and an admin lets it go on", async () => {
 		const calls = standIn({ hold: "send", reason: "Its first readers opened few of its emails" });
 		const user = await customer("held-send@example.com", { gmail: 100 });
 		const id = await draft(user);
@@ -164,17 +164,17 @@ describe("a check during a send", () => {
 		assert.equal(String(calls[0].account._id), String(user.accountId));
 		const held = await loadCampaign(user, id);
 		assert.deepEqual([held.status, held.pauseCode], ["paused", "send_review"]);
-		assert.match(held.pauseReason, /^In review: a person at MailCheap takes a look before the rest goes out\. We typically reply within 24 hours/);
+		assert.match(held.pauseReason, /^In review: a person at Clicksender takes a look before the rest goes out\. We typically reply within 24 hours/);
 		assert.equal(held.sendCheck.holdReason, "Its first readers opened few of its emails");
 		const [toOwner] = emailsSince(before.emails, "held-send@example.com");
-		assert.equal(toOwner.subject, "[MailCheap] An issue is in review");
-		assert.match(toOwner.text, /A person at MailCheap takes a look before the rest of “Issue” goes out\. We typically reply within 24 hours/);
+		assert.equal(toOwner.subject, "[Clicksender] An issue is in review");
+		assert.match(toOwner.text, /A person at Clicksender takes a look before the rest of “Issue” goes out\. We typically reply within 24 hours/);
 		assert.doesNotMatch(toOwner.text, /opened few/, "never why");
 		assert.deepEqual(emailsSince(before.emails, "admin@example.com"), [], "the review queue isn't emailed");
 		assert.equal(telegramMessages.length, before.telegram, "nor on Telegram");
 		assert.ok(await m.Alert.exists({ accountId: null, key: `send-review:${id}` }), "on the admin page");
 
-		assert.match((await as(user, () => m.campaigns.resumeCampaign(id))).error, /^In review: a person at MailCheap/);
+		assert.match((await as(user, () => m.campaigns.resumeCampaign(id))).error, /^In review: a person at Clicksender/);
 		assert.equal((await loadCampaign(user, id)).status, "paused");
 		await catchNotFound(as(user, () => m.admin.releaseSendHoldAction(id)));
 		assert.deepEqual(await as(admin, () => m.admin.releaseSendHoldAction("not-an-id")), { error: "Campaign not found" });
@@ -210,7 +210,7 @@ describe("a check during a send", () => {
 		assert.equal(await m.Message.countDocuments(waiting), 0);
 		assert.equal(await m.Message.countDocuments({ accountId: user.accountId, campaignId: id, status: "skipped" }), 50);
 		const [toOwner] = emailsSince(before, "ended-send@example.com");
-		assert.equal(toOwner.subject, "[MailCheap] Your issue finished sending");
+		assert.equal(toOwner.subject, "[Clicksender] Your issue finished sending");
 		assert.match(toOwner.text, /“Issue” went out to 50 readers, and ended there, before the 50 readers left\. Your next issue goes out as usual\./);
 		assert.deepEqual(emailsSince(before, "admin@example.com"), [], "the admins only see it on the admin page");
 
@@ -239,7 +239,7 @@ describe("a check during a send", () => {
 		assert.deepEqual(await withEnv(TELEGRAM, () => runCheck(user, id, check)), { hold: "send", pauseGmail: false, checkAt: null });
 		assert.equal(telegramMessages.length, before.telegram, "no Telegram");
 		assert.deepEqual(emailsSince(before.emails, "admin@example.com"), [], "nor an email");
-		assert.equal(emailsSince(before.emails, "rechecked-send@example.com")[0].subject, "[MailCheap] An issue is in review", "its owner hears of it as before");
+		assert.equal(emailsSince(before.emails, "rechecked-send@example.com")[0].subject, "[Clicksender] An issue is in review", "its owner hears of it as before");
 		const waiting = await m.Alert.findOne({ accountId: null, key: `send-review-waiting:${id}` }).lean();
 		assert.match(waiting.occurrences.at(-1).detail, /\(under 10\.0%\)\. It's read again at \d\d:\d\d UTC/);
 		const [recheck] = jobsTo(published.slice(before.jobs), "recheck-hold");
@@ -288,7 +288,7 @@ describe("a check during a send", () => {
 		assert.equal(account.sendingHold, undefined);
 		assert.ok(account.holdReleasedAt);
 		assert.equal((await loadCampaign(user, id)).status, "sending");
-		assert.equal(emailsSince(before, "rechecked-account@example.com")[0].subject, "[MailCheap] Your sending is back on");
+		assert.equal(emailsSince(before, "rechecked-account@example.com")[0].subject, "[Clicksender] Your sending is back on");
 		assert.ok(await m.Alert.exists({ accountId: null, key: `account-review-released:${user.accountId}` }));
 	});
 
@@ -352,7 +352,7 @@ describe("a check during a send", () => {
 		assert.equal(account.sendingHold.reason, "The account's first readers opened few of its emails");
 		for (const id of [first, second]) assert.deepEqual([(await loadCampaign(user, id)).status, (await loadCampaign(user, id)).pauseCode], ["paused", "account_review"]);
 		const [toOwner] = emailsSince(before, "held-account@example.com");
-		assert.equal(toOwner.subject, "[MailCheap] Your sending is in review");
+		assert.equal(toOwner.subject, "[Clicksender] Your sending is in review");
 		assert.match(toOwner.text, /your issues and automations go on as soon as it's approved\. Welcome and confirmation emails keep going out meanwhile, and so do automation emails to people who just signed up on your forms\./);
 		assert.doesNotMatch(toOwner.text, /opened few/);
 		assert.ok(await m.Alert.exists({ accountId: null, key: `account-review:${user.accountId}` }), "on the admin page, not emailed");
@@ -364,7 +364,7 @@ describe("a check during a send", () => {
 		const third = await draft(user, "Third");
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(third, {})), { ok: true, held: true }, "a send it starts waits too");
 		assert.equal((await loadCampaign(user, third)).pauseCode, "account_review");
-		assert.match((await as(user, () => m.campaigns.resumeCampaign(first))).error, /^In review: a person at MailCheap takes a look before your next emails go out/);
+		assert.match((await as(user, () => m.campaigns.resumeCampaign(first))).error, /^In review: a person at Clicksender takes a look before your next emails go out/);
 
 		await catchNotFound(as(user, () => m.admin.releaseAccountHoldAction(String(user.accountId))));
 		const released = platformEmails.length;
@@ -373,7 +373,7 @@ describe("a check during a send", () => {
 		const after = await loadAccount(user);
 		assert.equal(after.sendingHold, undefined);
 		assert.ok(after.holdReleasedAt);
-		assert.equal(emailsSince(released, "held-account@example.com")[0].subject, "[MailCheap] Your sending is back on");
+		assert.equal(emailsSince(released, "held-account@example.com")[0].subject, "[Clicksender] Your sending is back on");
 		assert.deepEqual(await as(admin, () => m.admin.releaseAccountHoldAction(String(user.accountId))), { error: "Nothing waits for a review here" });
 		const cleared = await m.SenderDomain.findOne({ accountId: user.accountId, domain: sendingDomain }).lean();
 		assert.equal(cleared.restartAt, undefined, "clean rates: the opens check's Gmail restart is cleared");
@@ -712,7 +712,7 @@ describe("a check during a send", () => {
 		assert.ok(republished.every(({ notBefore }) => notBefore * 1000 >= tomorrow));
 		assert.equal((await loadCampaign(user, id)).status, "sending");
 		assert.ok(await m.Alert.exists({ accountId: null, key: `gmail-tomorrow:${id}` }), "the admin page shows it");
-		assert.equal(emailsSince(emailsBefore, "admin@example.com").length, 0, "MailCheap handles it");
+		assert.equal(emailsSince(emailsBefore, "admin@example.com").length, 0, "Clicksender handles it");
 		const [again] = jobsTo(published.slice(from), "check-send");
 		near(again.notBefore * 1000, next.getTime(), "and it reads the send again");
 		const early = await post(m.sendBatchRoute, { ...batches[1], notBefore: undefined });
@@ -738,7 +738,7 @@ describe("a check during a send", () => {
 		assert.deepEqual(await post(m.checkRoute, { ...next, body: { accountId: "nope", campaignId: id } }), { skipped: "invalid job" });
 	});
 
-	test("doesn't run without MailCheap Cloud's: nothing is published, and a job does nothing", async () => {
+	test("doesn't run without Clicksender's: nothing is published, and a job does nothing", async () => {
 		m.siteExtensions.sendCheck = null;
 		const user = await customer("no-check@example.com", { gmail: 60 });
 		const id = await draft(user);

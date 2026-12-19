@@ -11,7 +11,7 @@ import { toast } from "@/lib/toast";
 
 const MAX_ANSWER_LENGTH = 1000;
 
-// The questions MailCheap asked about a newsletter in review, each with its answer (components/CardSenderReview.jsx).
+// The questions Clicksender asked about a newsletter in review, each with its answer (components/CardSenderReview.jsx).
 export default function FormSenderAnswers({ newsletterId, questions }) {
 	const router = useRouter();
 	const [answers, setAnswers] = useState(() => questions.map(() => ""));
@@ -23,7 +23,7 @@ export default function FormSenderAnswers({ newsletterId, questions }) {
 		startTransition(async () => {
 			const result = await answerReviewQuestions(newsletterId, answers);
 			if (result?.error) return toast.error(result.error);
-			toast.success("Thanks, a person at MailCheap reads your answers next");
+			toast.success("Thanks, a person at Clicksender reads your answers next");
 			router.refresh();
 		});
 	}

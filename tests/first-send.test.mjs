@@ -235,7 +235,7 @@ describe("first sends in steps", () => {
 		);
 		assert.equal((await m.Account.findById(user.accountId).lean()).status, "active", "30 bounces don't block");
 		const emails = platformEmails.slice(emailsBefore);
-		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[MailCheap] Campaign paused"]]);
+		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[Clicksender] Campaign paused"]]);
 		assert.equal(await count(user, "held"), 2000);
 
 		assert.deepEqual(await as(user, () => m.campaigns.resumeCampaign(user.campaignId)), { ok: true });
@@ -491,7 +491,7 @@ describe("first sends in steps", () => {
 		skipPublished();
 	});
 
-	test("a mailbox provider refusing MailCheap's sending servers again and again tells the admins, and counts against no one", async () => {
+	test("a mailbox provider refusing Clicksender's sending servers again and again tells the admins, and counts against no one", async () => {
 		const user = await setup("refused-servers@example.com", { neverMailed: 200, domain: "mail.ru" });
 		await as(user, () => m.campaigns.sendCampaign(user.campaignId, {}));
 		await runJobs();

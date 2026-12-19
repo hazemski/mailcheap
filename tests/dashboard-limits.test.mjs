@@ -21,7 +21,10 @@ before(async () => {
 		apiKeys: await import("../app/(app)/api-keys/actions.js"),
 		billing: await import("../app/(account)/billing/actions.js"),
 		uploadsRoute: await import("../app/api/uploads/route.js"),
+		mediaPage: await import("../app/(app)/media/page.js"),
 		Contact: (await import("../models/Contact.js")).default,
+		Upload: (await import("../models/Upload.js")).default,
+		AccountModel: (await import("../models/Account.js")).default,
 		Domain: (await import("../models/Domain.js")).default,
 		Message: (await import("../models/Message.js")).default,
 		Newsletter: (await import("../models/Newsletter.js")).default,
@@ -118,7 +121,7 @@ test("the dashboard counts the hourly limits of what costs something each call",
 			"update_campaign_archive",
 			"update_contacts_status",
 		],
-		"drafts, automations as they're built, authors, web pages, segments, fields, tags, statuses, keys, deletes, contacts brought back, exports, counts and summaries stay inside MailCheap"
+		"drafts, automations as they're built, authors, web pages, segments, fields, tags, statuses, keys, deletes, contacts brought back, exports, counts and summaries stay inside Clicksender"
 	);
 	const imports = m.registry.getAction("import_contacts");
 	assert.equal(imports.limitDashboard({}), true, "a file's first chunk counts");
@@ -216,6 +219,42 @@ describe("images, domains and billing", () => {
 		const limited = await upload();
 		assert.equal(limited.status, 429);
 		assert.deepEqual(await limited.json(), { error: "You can upload an image 60 times an hour. Try again later.", code: "rate_limited" });
+	});
+
+	test("an account keeps as many megabytes of images as its plan has, an admin's number first", async () => {
+		const MB = 1024 * 1024;
+		const user = await customer("storage-cap@example.com");
+		const upload = () =>
+			as(user, () =>
+				m.uploadsRoute.POST(
+					new Request("http://localhost:3000/api/uploads", { method: "POST", headers: { "content-type": "image/png", "x-file-name": "big" }, body: PNG })
+				)
+			);
+		const seed = (bytes) =>
+			m.Upload.create({ accountId: user.accountId, url: "https://cdn.example.com/x.png", pathname: `accounts/${user.accountId}/images/seed-${bytes}.png`, contentType: "image/png", bytes });
+		await seed(1024 * MB - PNG.length + 1);
+		const full = await upload();
+		assert.equal(full.status, 402, "Starter's 1 GB is used");
+		assert.deepEqual(await full.json(), { error: "Your pictures use all 1 GB your plan has room for. Upgrade for more.", code: "plan_limit_images" });
+		assert.equal(await m.Upload.countDocuments({ accountId: user.accountId }), 1, "nothing was stored");
+
+		await m.AccountModel.updateOne({ _id: user.accountId }, { $set: { "limitOverrides.imageStorageMb": 2048 } });
+		assert.equal((await upload()).status, 200, "an admin's number raises it");
+		assert.equal(await m.Upload.countDocuments({ accountId: user.accountId }), 2);
+	});
+
+	test("the Media page shows the account's own images, newest first", async () => {
+		const user = await customer("media-page@example.com");
+		const other = await customer("media-other@example.com");
+		const seed = (owner, name, createdAt) =>
+			m.Upload.create({ accountId: owner.accountId, url: `https://cdn.example.com/${name}.png`, pathname: `accounts/${owner.accountId}/images/${name}.png`, contentType: "image/png", bytes: 10, createdAt });
+		await seed(user, "older", new Date("2026-01-01"));
+		await seed(user, "newer", new Date("2026-02-01"));
+		await seed(other, "theirs", new Date("2026-03-01"));
+		const page = await as(user, () => m.mediaPage.default());
+		const { firstPage } = page.props.children[1].props;
+		assert.deepEqual(firstPage.images.map(({ url }) => url), ["https://cdn.example.com/newer.png", "https://cdn.example.com/older.png"]);
+		assert.equal(firstPage.nextCursor, null);
 	});
 
 	test("10 domains added and 60 checks an hour per account", async () => {

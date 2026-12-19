@@ -447,7 +447,7 @@ describe("the daily check", () => {
 		const before = { telegram: telegramMessages.length, emails: platformEmails.length };
 		const result = await check();
 		assert.deepEqual(result, { day, spamRate: 0.0013, alerted: true, flagged: [] });
-		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>MailCheap</b> · Gmail spam rate is high"]);
+		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Clicksender</b> · Gmail spam rate is high"]);
 		assert.match(telegramMessages.at(-1).text, new RegExp(`Google Postmaster Tools, ${day}: ${DOMAIN.replace(".", "\\.")} at 0\\.13%, over 0\\.10%\\.`));
 		assert.deepEqual(toAdmins(platformEmails.slice(before.emails)), [], "Gmail's rate is on Telegram and the collection, not email");
 
@@ -485,9 +485,9 @@ describe("the daily check", () => {
 		assert.equal((await campaignOf(user, 1)).status, "sending", "its owner resumed it from a rates pause already");
 		assert.equal((await accountOf(user)).status, "active", "not blocked");
 
-		assert.deepEqual(to(user, platformEmails.slice(before.emails)).map(({ subject }) => subject), ["[MailCheap] Campaign paused"]);
+		assert.deepEqual(to(user, platformEmails.slice(before.emails)).map(({ subject }) => subject), ["[Clicksender] Campaign paused"]);
 		const [warning] = to(idle, platformEmails.slice(before.emails));
-		assert.equal(warning.subject, "[MailCheap] Gmail reports spam complaints");
+		assert.equal(warning.subject, "[Clicksender] Gmail reports spam complaints");
 		assert.match(warning.text, /Gmail reported a spam rate of 0\.10% for your emails \(Google Postmaster Tools\)\. Nothing is paused, but at 0\.30% the account is blocked/);
 		assert.equal(telegramMessages.length, before.telegram, "pauses and warnings go to the owners only");
 		assert.equal(to(admin, platformEmails.slice(before.emails)).length, 0);
@@ -506,11 +506,11 @@ describe("the daily check", () => {
 		assert.equal(account.pausedBy, "gmail");
 		assert.equal(account.pauseReason, "Gmail reported a spam rate of 0.42% for your emails (Google Postmaster Tools)");
 		assert.equal((await campaignOf(user)).pauseCode, "account_blocked");
-		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>MailCheap</b> · Account blocked"]);
+		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Clicksender</b> · Account blocked"]);
 		assert.match(telegramMessages.at(-1).text, /blocked by Gmail's spam rate: Gmail reported a spam rate of 0\.42% for your emails \(Google Postmaster Tools\)/);
 		assert.match(telegramMessages.at(-1).text, new RegExp(`feedback ID mc-${user.accountId} at 0\\.42%, the block level is 0\\.30%`));
 		assert.deepEqual(toAdmins(platformEmails.slice(before.emails)), [], "a per-account block stays off email");
-		assert.deepEqual(to(user, platformEmails.slice(before.emails)).map(({ subject }) => subject), ["[MailCheap] Account blocked"]);
+		assert.deepEqual(to(user, platformEmails.slice(before.emails)).map(({ subject }) => subject), ["[Clicksender] Account blocked"]);
 
 		const next = toDay(Date.now() + DAY_MS);
 		google.setDay(DOMAIN, next, { identifiers: { [`mc-${user.accountId}`]: 0.006 } });
@@ -558,7 +558,7 @@ describe("the daily check", () => {
 		assert.equal((await accountOf(byCampaign)).pausedBy, "gmail");
 		assert.equal((await campaignOf(byNewsletter)).status, "paused");
 		assert.equal(alerted, true);
-		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>MailCheap</b> · Account blocked", "<b>MailCheap</b> · Gmail spam rate is high"]);
+		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Clicksender</b> · Account blocked", "<b>Clicksender</b> · Gmail spam rate is high"]);
 		assert.match(telegramMessages.at(-1).text, /feedback ID postshiba at 0\.16%/);
 		assert.doesNotMatch(telegramMessages.at(-1).text, new RegExp(gone), "an id of nothing isn't every account's");
 
@@ -580,7 +580,7 @@ describe("the daily check", () => {
 		const refused = await check();
 		assert.match(refused.refused, /Google token refresh: 400 invalid_grant \(Token has been expired or revoked\.\)/);
 		assert.equal(refused.alerted, true);
-		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>MailCheap</b> · Postmaster Tools refused MailCheap"]);
+		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Clicksender</b> · Postmaster Tools refused Clicksender"]);
 		assert.ok(!telegramMessages.at(-1).text.includes("1//refresh-"), "no token in the alert");
 		assert.deepEqual(await check(), { refused: refused.refused });
 		assert.equal(telegramMessages.length - before.telegram, 1, "one note, however many days it stays broken");
@@ -653,7 +653,7 @@ describe("the daily check", () => {
 			]
 		);
 		assert.equal((await accountOf(user)).pausedBy, "gmail");
-		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>MailCheap</b> · Account blocked", "<b>MailCheap</b> · Gmail spam rate is high"]);
+		assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Clicksender</b> · Account blocked", "<b>Clicksender</b> · Gmail spam rate is high"]);
 		assert.match(telegramMessages.at(-1).text, new RegExp(`Google Postmaster Tools, ${day}: feedback ID 150 at 1\\.50%, over 0\\.10%\\.`));
 		assert.match(renderToStaticMarkup(await m.CardPostmaster({})), /2 feedback IDs/);
 

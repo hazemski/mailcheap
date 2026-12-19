@@ -18,19 +18,19 @@ function price(lookupKey, unitAmount, interval) {
 
 // Scale has no prices in this Stripe, and Pro's monthly one is $99 instead of $79: neither is on sale.
 const PRICES = {
-	mailcheap_starter_monthly: price("mailcheap_starter_monthly", 1900, "month"),
-	mailcheap_starter_yearly: price("mailcheap_starter_yearly", 19_000, "year"),
-	mailcheap_growth_monthly: price("mailcheap_growth_monthly", 3900, "month"),
-	mailcheap_growth_yearly: price("mailcheap_growth_yearly", 39_000, "year"),
-	mailcheap_pro_monthly: price("mailcheap_pro_monthly", 9900, "month"),
-	mailcheap_pro_yearly: price("mailcheap_pro_yearly", 79_000, "year"),
-	mailcheap_max_monthly: price("mailcheap_max_monthly", 34_900, "month"),
-	mailcheap_max_yearly: price("mailcheap_max_yearly", 349_000, "year"),
-	mailcheap_ultra_monthly: price("mailcheap_ultra_monthly", 79_900, "month"),
-	mailcheap_ultra_yearly: price("mailcheap_ultra_yearly", 799_000, "year"),
+	clicksender_starter_monthly: price("clicksender_starter_monthly", 1900, "month"),
+	clicksender_starter_yearly: price("clicksender_starter_yearly", 19_000, "year"),
+	clicksender_growth_monthly: price("clicksender_growth_monthly", 3900, "month"),
+	clicksender_growth_yearly: price("clicksender_growth_yearly", 39_000, "year"),
+	clicksender_pro_monthly: price("clicksender_pro_monthly", 9900, "month"),
+	clicksender_pro_yearly: price("clicksender_pro_yearly", 79_000, "year"),
+	clicksender_max_monthly: price("clicksender_max_monthly", 34_900, "month"),
+	clicksender_max_yearly: price("clicksender_max_yearly", 349_000, "year"),
+	clicksender_ultra_monthly: price("clicksender_ultra_monthly", 79_900, "month"),
+	clicksender_ultra_yearly: price("clicksender_ultra_yearly", 799_000, "year"),
 };
 
-function subscription({ id, accountId, customer, status = "active", lookupKey = "mailcheap_starter_monthly", start = NOW, end = NOW + 30 * DAY, ...rest }) {
+function subscription({ id, accountId, customer, status = "active", lookupKey = "clicksender_starter_monthly", start = NOW, end = NOW + 30 * DAY, ...rest }) {
 	return {
 		id,
 		object: "subscription",
@@ -152,7 +152,7 @@ describe("checkout", () => {
 
 		const created = calls.find(({ path }) => path === "/v1/checkout/sessions").body;
 		assert.equal(created.get("mode"), "subscription");
-		assert.equal(created.get("line_items[0][price]"), "price_mailcheap_growth_yearly");
+		assert.equal(created.get("line_items[0][price]"), "price_clicksender_growth_yearly");
 		assert.equal(created.get("client_reference_id"), String(user.accountId));
 		assert.equal(created.get("subscription_data[metadata][accountId]"), String(user.accountId));
 		assert.equal(created.get("customer_email"), "checkout@example.com");
@@ -183,7 +183,7 @@ describe("checkout", () => {
 
 	test("a Stripe price that doesn't match the plan file, or a plan without its prices, is never offered nor reaches Checkout", async () => {
 		const user = await signIn("mismatch@example.com");
-		const real = PRICES.mailcheap_pro_monthly;
+		const real = PRICES.clicksender_pro_monthly;
 		assert.equal(real.unit_amount, 9900, "Stripe says $99, the plan says $79");
 		for (const plan of ["pro", "scale"]) {
 			const url = await as(user, () => catchRedirect(m.billing.choosePlan(form({ plan, interval: "year" }))));
@@ -206,14 +206,14 @@ describe("checkout", () => {
 				["month", "monthly"],
 			]) {
 				assert.equal(await as(user, () => catchRedirect(m.billing.choosePlan(form({ plan, interval })))), "https://checkout.stripe.com/c/pay/cs_test_1");
-				assert.equal(calls.findLast(({ path }) => path === "/v1/checkout/sessions").body.get("line_items[0][price]"), `price_mailcheap_${plan}_${period}`);
+				assert.equal(calls.findLast(({ path }) => path === "/v1/checkout/sessions").body.get("line_items[0][price]"), `price_clicksender_${plan}_${period}`);
 			}
 		}
 	});
 
 	test("checkout.session.completed turns the plan on and starts the month", async () => {
 		const user = await signIn("paid@example.com");
-		subscriptions.set("sub_paid", subscription({ id: "sub_paid", accountId: user.accountId, customer: "cus_paid", lookupKey: "mailcheap_growth_monthly" }));
+		subscriptions.set("sub_paid", subscription({ id: "sub_paid", accountId: user.accountId, customer: "cus_paid", lookupKey: "clicksender_growth_monthly" }));
 		const result = await deliver("checkout.session.completed", {
 			id: "cs_paid",
 			object: "checkout.session",
@@ -268,7 +268,7 @@ describe("subscription changes", () => {
 	});
 
 	test("an upgrade changes the plan; a scheduled cancel is shown, and undone", async () => {
-		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", lookupKey: "mailcheap_growth_yearly", end: NOW + 365 * DAY }));
+		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", lookupKey: "clicksender_growth_yearly", end: NOW + 365 * DAY }));
 		await deliver("customer.subscription.updated", { id: "sub_life" });
 		let current = await account(user);
 		assert.equal(current.plan, "growth");
@@ -285,7 +285,7 @@ describe("subscription changes", () => {
 	});
 
 	test("the event's own copy is never trusted: the subscription is read from Stripe", async () => {
-		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", lookupKey: "mailcheap_growth_yearly", end: NOW + 365 * DAY }));
+		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", lookupKey: "clicksender_growth_yearly", end: NOW + 365 * DAY }));
 		const result = await deliver("customer.subscription.updated", { id: "sub_life", status: "canceled", items: { data: [] } });
 		assert.deepEqual(result, { status: 200, body: { received: true, updated: true, status: "active" } });
 		assert.equal((await account(user)).subscriptionStatus, "active");
@@ -302,7 +302,7 @@ describe("subscription changes", () => {
 			console.error = error;
 		}
 		const [alert] = platformEmails.slice(emailsBefore);
-		assert.deepEqual([alert.to, alert.subject], [["admin@example.com"], "[MailCheap] Action needed: Stripe event not handled"]);
+		assert.deepEqual([alert.to, alert.subject], [["admin@example.com"], "[Clicksender] Action needed: Stripe event not handled"]);
 		assert.match(alert.text, new RegExp(`customer\\.subscription\\.updated evt_${eventCount}: No such subscription\\.\\nStripe retries it for 3 days`));
 		assert.match(alert.text, /\nhttps:\/\/dashboard\.stripe\.com\/webhooks$/);
 	});
@@ -330,7 +330,7 @@ describe("subscription changes", () => {
 
 	test("deletion ends access: what needs a plan opens the paywall on the dashboard, and the API answers 402", async () => {
 		const { key } = await createKey(user, "Site");
-		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", status: "canceled", lookupKey: "mailcheap_growth_yearly" }));
+		subscriptions.set("sub_life", subscription({ id: "sub_life", accountId: user.accountId, customer: "cus_life", status: "canceled", lookupKey: "clicksender_growth_yearly" }));
 		await deliver("customer.subscription.deleted", { id: "sub_life" });
 
 		const ended = await account(user);
@@ -352,7 +352,7 @@ describe("Max and Ultra", () => {
 			const user = await signIn(`${plan}-webhook@example.com`);
 			const id = `sub_${plan}`;
 			const customer = `cus_${plan}`;
-			subscriptions.set(id, subscription({ id, accountId: user.accountId, customer, lookupKey: `mailcheap_${plan}_yearly`, end: NOW + 365 * DAY }));
+			subscriptions.set(id, subscription({ id, accountId: user.accountId, customer, lookupKey: `clicksender_${plan}_yearly`, end: NOW + 365 * DAY }));
 			assert.deepEqual(await deliver("customer.subscription.created", { id }), { status: 200, body: { received: true, updated: true, status: "active" } });
 
 			const paid = await account(user);
@@ -363,7 +363,7 @@ describe("Max and Ultra", () => {
 			assert.deepEqual(billing.body.plan, { id: plan, name, interval: "year", price: yearlyPrice });
 			assert.deepEqual([billing.body.usage.emailsLimit, billing.body.usage.subscribersLimit], [emails, subscribers]);
 
-			subscriptions.set(id, subscription({ id, accountId: user.accountId, customer, lookupKey: "mailcheap_growth_monthly" }));
+			subscriptions.set(id, subscription({ id, accountId: user.accountId, customer, lookupKey: "clicksender_growth_monthly" }));
 			await deliver("customer.subscription.updated", { id });
 			assert.equal((await account(user)).plan, "growth", "and a change away from it too");
 		});
@@ -457,17 +457,17 @@ describe("early fraud warnings", () => {
 
 		const emails = platformEmails.slice(emailsBefore);
 		const toAdmins = emails.find(({ to }) => to.includes("admin@example.com"));
-		assert.equal(toAdmins.subject, "[MailCheap] Action needed: Payment refunded after a fraud warning");
+		assert.equal(toAdmins.subject, "[Clicksender] Action needed: Payment refunded after a fraud warning");
 		assert.ok(
 			toAdmins.text.includes(
-				`Account ${user.accountId}: the card's bank reported a $19.00 payment as fraud (made_with_stolen_card), and MailCheap refunded it and ended the plan it paid for.`
+				`Account ${user.accountId}: the card's bank reported a $19.00 payment as fraud (made_with_stolen_card), and Clicksender refunded it and ended the plan it paid for.`
 			),
 			toAdmins.text
 		);
 		const toOwner = emails.find(({ to }) => to.includes("fraud@example.com"));
-		assert.equal(toOwner.subject, "[MailCheap] Your plan ended");
+		assert.equal(toOwner.subject, "[Clicksender] Your plan ended");
 		assert.ok(
-			toOwner.text.includes("Your card's bank reported a $19.00 payment to MailCheap as unauthorized, so we refunded it and ended the plan it paid for."),
+			toOwner.text.includes("Your card's bank reported a $19.00 payment to Clicksender as unauthorized, so we refunded it and ended the plan it paid for."),
 			toOwner.text
 		);
 
@@ -512,7 +512,7 @@ describe("customer portal", () => {
 		const change = calls.findLast(({ path }) => path === "/v1/billing_portal/sessions").body;
 		assert.equal(change.get("flow_data[type]"), "subscription_update_confirm");
 		assert.equal(change.get("flow_data[subscription_update_confirm][subscription]"), "sub_portal");
-		assert.equal(change.get("flow_data[subscription_update_confirm][items][0][price]"), "price_mailcheap_growth_monthly");
+		assert.equal(change.get("flow_data[subscription_update_confirm][items][0][price]"), "price_clicksender_growth_monthly");
 		assert.equal(calls.some(({ path }) => path === "/v1/checkout/sessions"), false, "a paying account never gets a second subscription");
 	});
 

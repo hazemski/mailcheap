@@ -473,7 +473,7 @@ function EditEmail({ selection, automationId, onStepChange, onRemove, newsletter
 				<Notice isStopped={review.status === "rejected"}>
 					{review.status === "rejected"
 						? `This email can't be sent${review.note ? `: ${review.note}` : ""}. The people who reach it wait until you change it.`
-						: `In review: a person at MailCheap checks this email before it goes out. ${REVIEW_REPLY}. The people who reach it wait meanwhile.`}{" "}
+						: `In review: a person at Clicksender checks this email before it goes out. ${REVIEW_REPLY}. The people who reach it wait meanwhile.`}{" "}
 					<LinkHelp article="sending" section="content-check" />
 				</Notice>
 			)}

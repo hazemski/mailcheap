@@ -39,14 +39,20 @@ test("every article in lib/help.js has its page, and every page there is in the 
 	}
 });
 
-test("plans and the warm-up are MailCheap Cloud's only: a self-hosted server leaves them out", () => {
-	const cloud = getHelpArticles({ MAILCHEAP_CLOUD: "true" }).map(({ slug }) => slug);
+test("plans and the warm-up are Clicksender's only: a self-hosted server leaves them out", () => {
+	const cloud = getHelpArticles({ MAILCHEAP_CLOUD: "true", OWN_SES_OFFERED: "true" }).map(({ slug }) => slug);
 	const selfHosted = getHelpArticles({}).map(({ slug }) => slug);
 	assert.deepEqual(cloud, HELP_ARTICLES.map(({ slug }) => slug));
 	assert.deepEqual(
 		cloud.filter((slug) => !selfHosted.includes(slug)),
-		["warm-up", "plans"]
+		["warm-up", "plans", "own-amazon-ses"]
 	);
+});
+
+test("the own Amazon SES article is only there while that offer is on", () => {
+	const off = getHelpArticles({ MAILCHEAP_CLOUD: "true" }).map(({ slug }) => slug);
+	assert.equal(off.includes("own-amazon-ses"), false);
+	assert.equal(off.includes("plans"), true);
 });
 
 test("every link into the help center opens one of its articles, at a section the article has", async () => {
@@ -115,9 +121,15 @@ test("every link from the help center and the docs into the dashboard opens a pa
 	}
 });
 
+// Except the article about connecting a customer's own Amazon SES, which can't say what it is without its name.
+const OWN_SES_ARTICLE = `${HELP_DIR}/own-amazon-ses/page.js`;
+
 test("the help center never names an email provider", async () => {
-	const files = [...(await listSources(HELP_DIR)), "components/ArticleHelp.jsx", "components/NavHelp.jsx", "lib/help.js"];
-	for (const file of files) assert.doesNotMatch(await readSource(file), PROVIDERS, file);
+	const files = [...(await listSources(HELP_DIR)), "components/ArticleHelp.jsx", "components/NavHelp.jsx", "lib/help.js"].filter((file) => file !== OWN_SES_ARTICLE);
+	for (const file of files) {
+		const source = (await readSource(file)).replace(/\{\s*slug: "own-amazon-ses",[\s\S]*?\n\t\},/, "");
+		assert.doesNotMatch(source, PROVIDERS, file);
+	}
 });
 
 test("the pace notice shows only when a send won't go out at once: its steps, with their numbers, and why", () => {
@@ -261,8 +273,8 @@ test("the help center, the docs, the API and the dashboard's own words never say
 	assert.deepEqual(found, []);
 });
 
-// How soon a person at MailCheap replies is one number (lib/review-reply.js): no page, email or API description has its own.
-test("every reply time a person at MailCheap promises comes from REVIEW_REPLY_HOURS", async () => {
+// How soon a person at Clicksender replies is one number (lib/review-reply.js): no page, email or API description has its own.
+test("every reply time a person at Clicksender promises comes from REVIEW_REPLY_HOURS", async () => {
 	const { REVIEW_REPLY, REVIEW_REPLY_HOURS } = await import("../lib/review-reply.js");
 	const listFiles = async (dir) =>
 		(await readdir(join(ROOT, dir), { recursive: true })).filter((name) => /\.(m?js|jsx)$/.test(name)).map((name) => join(dir, name));

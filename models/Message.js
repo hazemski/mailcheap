@@ -38,6 +38,8 @@ const messageSchema = new mongoose.Schema(
 		sendAfter: { type: Date },
 		// The email provider's id for it, when the send returns one; else the first event fills it in.
 		providerMessageId: { type: String },
+		// "own": sent with the account's own Amazon SES keys (lib/own-ses.js), which no plan's emails a month count.
+		via: { type: String },
 		error: { type: String },
 		sentAt: Date,
 		deliveredAt: Date,

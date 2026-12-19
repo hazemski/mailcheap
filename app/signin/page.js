@@ -10,20 +10,20 @@ import { SigninAside, SiteAnalytics } from "@/components/SiteExtensions";
 import { DELETION_GRACE_DAYS } from "@/lib/account-deletion";
 import { getLastSigninMethod, getSession, getSignupError, isGoogleEnabled } from "@/lib/auth";
 import { BOTID_SIGNIN, isBotIdEnabled } from "@/lib/bot-check";
-import { getAppUrl, isCloud } from "@/lib/config";
+import { getAppUrl, getSiteLinks, isCloud } from "@/lib/config";
 import { gravatarHash } from "@/lib/gravatar";
 import { readOAuthRequest } from "@/lib/oauth";
 import { findInvitation } from "@/lib/team";
 import { JOIN_PATH, readJoinToken } from "@/lib/team-rules";
 import { toSafeNextPath } from "@/lib/validation";
 
-// People search for MailCheap Cloud's sign-in by name, "mailcheap login" most, so search engines may list it there, as
+// People search for Clicksender's sign-in by name, so search engines may list it there, as
 // one address whatever the query its links carry. A self-hosted server's stays out of search like the rest of its dashboard.
 export function generateMetadata() {
 	if (!isCloud()) return { title: "Sign in" };
 	return {
-		title: { absolute: "Log in to MailCheap" },
-		description: "Log in to MailCheap, or sign up, with Google or a code sent to your email.",
+		title: { absolute: "Log in to Clicksender" },
+		description: "Log in to Clicksender, or sign up, with Google or a code sent to your email.",
 		robots: { index: true, follow: true },
 		alternates: { canonical: `${getAppUrl()}/signin` },
 	};
@@ -53,6 +53,7 @@ export default async function SigninPage({ searchParams }) {
 		: getIntro(oauthRequest, deleted !== undefined, nextPath.startsWith(`${JOIN_PATH}/`));
 	const hasGoogle = isGoogleEnabled() && !invitation;
 	const lastMethod = hasGoogle ? await cookies().then(getLastSigninMethod, () => null) : null;
+	const { terms, privacy } = isCloud() ? getSiteLinks() : {};
 	const aside = invitation ? <AsideInvitation newsletter={invitation.newsletter} inviter={inviter} role={invitation.member.role} /> : SigninAside && <SigninAside />;
 
 	return (
@@ -63,7 +64,7 @@ export default async function SigninPage({ searchParams }) {
 			<div className="flex flex-1 items-center justify-center py-12">
 				<div className="w-full max-w-[22rem] animate-enter">
 					<h1 className="font-display text-[2.5rem] leading-[1.05] font-[480] tracking-[-0.03em] text-balance">
-						{invitation ? `Join ${invitation.newsletter.name}` : "Sign in to MailCheap"}
+						{invitation ? `Join ${invitation.newsletter.name}` : "Sign in to Clicksender"}
 					</h1>
 					{intro && <p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">{intro}</p>}
 					{oauthRequest?.isExpired ? null : (
@@ -89,6 +90,23 @@ export default async function SigninPage({ searchParams }) {
 								invitation={invitation && { token, email: invitation.member.email }}
 								isLastUsed={lastMethod === "email"}
 							/>
+							{(terms || privacy) && (
+								<p className="mt-6 text-xs text-pretty text-muted-foreground">
+									By continuing you agree to the{" "}
+									{terms && (
+										<a href={terms} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">
+											terms
+										</a>
+									)}
+									{terms && privacy && " and the "}
+									{privacy && (
+										<a href={privacy} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">
+											privacy policy
+										</a>
+									)}
+									.
+								</p>
+							)}
 						</div>
 					)}
 				</div>
@@ -102,8 +120,8 @@ export default async function SigninPage({ searchParams }) {
 // Only what changes what to do: an app connecting, an expired link, an account just deleted, an invitation to a team
 // that can't be read anymore, or a server that lets few emails in.
 function getIntro(oauthRequest, isDeleted, isInvitation) {
-	if (oauthRequest?.isExpired) return "This sign-in link expired. Go back to the app and connect MailCheap again.";
-	if (oauthRequest) return `${oauthRequest.client.name} wants to connect to your MailCheap account. Sign in first.`;
+	if (oauthRequest?.isExpired) return "This sign-in link expired. Go back to the app and connect Clicksender again.";
+	if (oauthRequest) return `${oauthRequest.client.name} wants to connect to your Clicksender account. Sign in first.`;
 	if (isDeleted) return `Your account is deleted. Sign in within ${DELETION_GRACE_DAYS} days to restore it.`;
 	if (isInvitation) return "You're invited to a newsletter's team. Sign in with the address your invitation went to.";
 	if (!isCloud()) return "Only the emails this server allows can sign in.";

@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { siteExtensions } from "@/lib/site-extensions";
 
-// What waits on MailCheap, on the overview, the campaigns page and a held issue's page: what it is in a line or two, what
+// What waits on Clicksender, on the overview, the campaigns page and a held issue's page: what it is in a line or two, what
 // waits under it, and the support chat on its right. text: the lines under the title, help link included. footer: under
 // them, like the issues that wait or the questions to answer.
 export default function CardHold({ icon: Icon, title, text, footer, stagger = 1 }) {

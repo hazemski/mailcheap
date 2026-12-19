@@ -124,7 +124,7 @@ test("the list cleanup page saves the newsletter's own last-chance email; the bu
 	assert.equal((await find()).lastChance.subject, "", "Use the built-in email keeps no copy of it");
 });
 
-test("the list cleanup page shows the last-chance email while the cleanup is on, always on MailCheap Cloud, and the domains it stopped without a credit line", async () => {
+test("the list cleanup page shows the last-chance email while the cleanup is on, always on Clicksender, and the domains it stopped without a credit line", async () => {
 	const user = await customer("cleanup-render@example.com");
 	await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "cleanup.enabled": true } });
 	const CleanupPage = (await import("../app/(app)/newsletters/cleanup/page.js")).default;
@@ -135,7 +135,7 @@ test("the list cleanup page shows the last-chance email while the cleanup is on,
 	assert.ok(page.includes("Contacts on a known spam domain stop getting issues at once"));
 	assert.ok(!/stopforumspam/i.test(page), "no credit line");
 
-	assert.ok(!page.includes('name="cleanupEnabled"'), "no switch on MailCheap Cloud");
+	assert.ok(!page.includes('name="cleanupEnabled"'), "no switch on Clicksender");
 
 	await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "cleanup.enabled": false } });
 	assert.ok((await render()).includes('name="lastChanceSubject"'), "stored off from before, still on");

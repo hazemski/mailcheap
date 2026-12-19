@@ -122,7 +122,7 @@ export default async function OverviewPage({ searchParams }) {
 					</StateEmpty>
 				)}
 
-				{hasPlan && usage.emailsLimit !== null && (
+				{hasPlan && usage.subscribersLimit !== null && (
 					<Section title={`${getAccountPlan(account)?.name ?? "Your"} plan`} href="/billing" stagger={4}>
 						<CardUsage usage={usage} isShared={view.ownCount > 1} />
 					</Section>

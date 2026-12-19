@@ -33,7 +33,7 @@ export default function WarmupPage() {
 			<h2 id="why">Why a send doesn&apos;t always go out at once</h2>
 			<p>
 				Gmail, Yahoo and Outlook decide what lands in the inbox from what they&apos;ve seen of a sender: how many of its emails
-				bounce, how many people mark them as spam, and how fast its volume grows. MailCheap sends in a way that keeps your newsletter
+				bounce, how many people mark them as spam, and how fast its volume grows. Clicksender sends in a way that keeps your newsletter
 				on their good side, so your emails reach the inbox.
 			</p>
 			<p>
@@ -83,7 +83,7 @@ export default function WarmupPage() {
 
 			<h2 id="gmail-pace">Your domain&apos;s pace with Gmail</h2>
 			<p>
-				Gmail trusts a domain more as its volume grows steadily, so MailCheap paces each domain&apos;s Gmail readers. On its first
+				Gmail trusts a domain more as its volume grows steadily, so Clicksender paces each domain&apos;s Gmail readers. On its first
 				day, a domain sends to up to {formatNumber(GMAIL_WARMUP.firstDay)} Gmail readers. Each day after, it sends to twice as many as
 				its best day of the last {formatCount(GMAIL_WARMUP.lookbackDays, "day")}, and {GMAIL_WARMUP.slowGrowth} times as many once it
 				sends {formatNumber(GMAIL_WARMUP.fastUntil)} a day. An hour takes at most an eighth of the day, and never fewer than{" "}
@@ -106,11 +106,11 @@ export default function WarmupPage() {
 				</tbody>
 			</table>
 			<p>
-				Your domain&apos;s history with MailCheap counts, so a domain that already sends its volume goes on at it: only what grows
+				Your domain&apos;s history with Clicksender counts, so a domain that already sends its volume goes on at it: only what grows
 				faster than before waits for the next day. Readers on other inboxes get it right away. Each domain has its own pace
 				{sharedDomain && (
 					<>
-						, the address MailCheap gives your newsletter, like <code>your-newsletter.{sharedDomain}</code>, included
+						, the address Clicksender gives your newsletter, like <code>your-newsletter.{sharedDomain}</code>, included
 					</>
 				)}
 				, shared by the newsletters of your account that send from it. Sends from the same domain share its days in one line, your
@@ -132,7 +132,7 @@ export default function WarmupPage() {
 			<h2 id="gmail">When Gmail asks to slow down</h2>
 			<p>
 				Sometimes Gmail still finds a domain&apos;s emails unusual. It then holds many of them back and asks the sender to slow down.
-				Sending on would make it worse, so MailCheap pauses the sends from that domain for {formatCount(BACKOFF.hours, "hour")} and
+				Sending on would make it worse, so Clicksender pauses the sends from that domain for {formatCount(BACKOFF.hours, "hour")} and
 				emails you. Then they go on by themselves: the domain&apos;s Gmail day starts again from half the emails it sent Gmail the day
 				before, and grows from there as any day does. Resuming earlier, or moving to another domain, still waits for those hours.
 			</p>

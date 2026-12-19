@@ -91,7 +91,7 @@ test("issues the content check or the email provider hold get a card on the over
 
 	for (const html of [await pages(user).overview(), await pages(user).campaigns()]) {
 		assert.match(html, /2 issues are in review/);
-		assert.match(html, /A person at MailCheap checks them before they go out, and we typically\s+reply within 24 hours\./);
+		assert.match(html, /A person at Clicksender checks them before they go out, and we typically\s+reply within 24 hours\./);
 		assert.match(html, /href="\/help\/sending#content-check"/);
 		assert.match(html, new RegExp(`Waiting: </span><a href="/campaigns/${second}"[^>]*>Autumn kilns</a>, <a href="/campaigns/${first}"`));
 		assert.match(html, /Sending from issues-held\.mailcheapmail\.com is under review/);
@@ -115,7 +115,7 @@ test("a held issue's own page shows its card in place of its pause reason, and a
 
 	const review = await pages(user).issue(inReview);
 	assert.match(review, /This issue is in review/);
-	assert.match(review, /A person at MailCheap checks it before it goes out/);
+	assert.match(review, /A person at Clicksender checks it before it goes out/);
 	assert.doesNotMatch(review, /The reason it keeps|Waiting: /);
 	const provider = await pages(user).issue(stopped);
 	assert.match(provider, /Sending from issue-page\.mailcheapmail\.com is under review/);
@@ -125,10 +125,10 @@ test("a held issue's own page shows its card in place of its pause reason, and a
 
 test("a send a check during it holds, and an account whose sends wait, get a card that says who looks and when we reply, never why", async () => {
 	const user = await customer("checked-held@example.com");
-	const checked = await heldIssue(user, "Spring glazes", "send_review", "In review: a person at MailCheap takes a look before the rest goes out.");
+	const checked = await heldIssue(user, "Spring glazes", "send_review", "In review: a person at Clicksender takes a look before the rest goes out.");
 	for (const html of [await pages(user).overview(), await pages(user).campaigns()]) {
 		assert.match(html, /An issue is in review/);
-		assert.match(html, /A person at MailCheap takes a look before the rest goes out, and we typically\s+reply within 24 hours\./);
+		assert.match(html, /A person at Clicksender takes a look before the rest goes out, and we typically\s+reply within 24 hours\./);
 		assert.match(html, /href="\/help\/sending#in-review"/);
 		assert.match(html, new RegExp(`Waiting: </span><a href="/campaigns/${checked}"`));
 	}
@@ -138,10 +138,10 @@ test("a send a check during it holds, and an account whose sends wait, get a car
 	assert.doesNotMatch(page, /Paused: /);
 
 	await m.Account.updateOne({ _id: user.accountId }, { $set: { sendingHold: { at: new Date(), reason: "Only the admins read this" } } });
-	const waiting = await heldIssue(user, "Autumn kilns", "account_review", "In review: a person at MailCheap takes a look before your next emails go out.");
+	const waiting = await heldIssue(user, "Autumn kilns", "account_review", "In review: a person at Clicksender takes a look before your next emails go out.");
 	for (const html of [await pages(user).overview(), await pages(user).campaigns(), await pages(user).issue(waiting)]) {
 		assert.match(html, /Your sending is in review/);
-		assert.match(html, /A person at MailCheap takes a look before your next emails go out, and we typically\s+reply within 24 hours\./);
+		assert.match(html, /A person at Clicksender takes a look before your next emails go out, and we typically\s+reply within 24 hours\./);
 		assert.match(html, /Welcome and confirmation\s+emails keep going out\./);
 		assert.doesNotMatch(html, /Only the admins read this/);
 	}

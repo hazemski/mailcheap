@@ -15,7 +15,7 @@ export default function TableConnectedApps({ apps, mcpUrl }) {
 		return (
 			<div className="flex flex-col gap-3 rounded-xl px-4 py-3.5 shadow-border sm:flex-row sm:items-center sm:justify-between">
 				<p className="text-sm text-pretty text-muted-foreground">
-					ChatGPT, Claude and Grok Bot connect with your MailCheap sign-in instead of a key. Add this URL to the app,{" "}
+					ChatGPT, Claude and Grok Bot connect with your Clicksender sign-in instead of a key. Add this URL to the app,{" "}
 					<Link href="/docs/mcp#chatgpt" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
 						step by step
 					</Link>

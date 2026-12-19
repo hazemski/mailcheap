@@ -83,7 +83,7 @@ describe("reading an email's HTML", () => {
 		assert.deepEqual(readHtml(null), { text: "", links: [], hasTagInMarkup: false, hasOddMarkup: false });
 	});
 
-	test("a whole HTML email whose source MailCheap would add to inside a comment or an attribute is told, and so is a frameset", () => {
+	test("a whole HTML email whose source Clicksender would add to inside a comment or an attribute is told, and so is a frameset", () => {
 		const fine = [
 			"<p>No body at all</p>",
 			'<html><head><title>Notes</title></head><body style="margin:0" class="a">Hi</body></html>',
@@ -104,7 +104,7 @@ describe("reading an email's HTML", () => {
 		];
 		for (const html of odd) {
 			assert.equal(readHtml(html, { isDocument: true }).hasOddMarkup, true, html);
-			assert.equal(readHtml(html).hasOddMarkup, false, `in an issue MailCheap lays out, nothing is added there: ${html}`);
+			assert.equal(readHtml(html).hasOddMarkup, false, `in an issue Clicksender lays out, nothing is added there: ${html}`);
 		}
 		assert.equal(readHtml("<frameset><frame>Words no reading shows</frameset>").hasOddMarkup, true);
 		assert.equal(readHtml(`${"<body ".repeat(100_000)}`, { isDocument: true }).hasOddMarkup, false, "read once, however many it opens");
@@ -123,7 +123,7 @@ describe("reading an email's HTML", () => {
 		const inMarkup = [
 			"<a href=https://example.com/{{code}}>Unquoted</a>",
 			"<a href={{email}}>Unquoted, a reader's value</a>",
-			"<a href={{ unsubscribe_url }}>Unquoted, not MailCheap's own link</a>",
+			"<a href={{ unsubscribe_url }}>Unquoted, not Clicksender's own link</a>",
 			"<a href={{keep_url}} https://example.net>Empty in an issue, the next word would be the link</a>",
 			"<a href={{confirm_url}} https://example.net>The same</a>",
 			"<a {{unsubscribe_url}}>A link as an attribute's name</a>",

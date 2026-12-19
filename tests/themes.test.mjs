@@ -20,7 +20,7 @@ import {
 	resolveTheme,
 } from "../lib/themes.js";
 
-test("a newsletter without a theme has MailCheap's, which changes nothing on its pages", () => {
+test("a newsletter without a theme has Clicksender's, which changes nothing on its pages", () => {
 	const resolved = resolveTheme(undefined);
 	assert.equal(resolved.id, "mailcheap");
 	assert.equal(resolved.isDefault, true);
@@ -87,7 +87,7 @@ test("a yellow accent too light for text paints buttons and underlines, links st
 	assert.equal(palette.onAccent, "#0a0a0a");
 });
 
-test("Midnight is made for dark mode, with a light palette too, and MailCheap's own colors are the dashboard's", () => {
+test("Midnight is made for dark mode, with a light palette too, and Clicksender's own colors are the dashboard's", () => {
 	const midnight = resolveTheme({ preset: "midnight" });
 	assert.equal(midnight.mode, "dark");
 	assert.equal(resolveTheme({ preset: "garden" }).mode, "light");
@@ -141,7 +141,7 @@ test("the API gives the values in effect and what was changed", () => {
 	});
 });
 
-test("share cards keep their address with MailCheap's colors, and a palette names a new one", () => {
+test("share cards keep their address with Clicksender's colors, and a palette names a new one", () => {
 	const issue = { archiveSlug: "hello" };
 	assert.equal(getShareCardUrl({ slug: "notes" }, issue, "https://app.test"), "https://app.test/archive/notes/og?p=hello");
 	assert.equal(
@@ -168,7 +168,7 @@ test("share cards keep their address with MailCheap's colors, and a palette name
 	assert.equal(getShareCardUrl({ slug: "notes" }, issue, "https://app.test", "dark"), "https://app.test/archive/notes/og?p=hello&m=dark");
 });
 
-test("a card in either mode has that mode's colors, MailCheap's own included", () => {
+test("a card in either mode has that mode's colors, Clicksender's own included", () => {
 	const garden = resolveTheme({ preset: "garden" });
 	assert.equal(getShareCardColors(garden).background, "#eef1e8");
 	assert.equal(getShareCardColors(garden, "dark").background, "#101914");
@@ -185,7 +185,7 @@ test("a heading font without the chosen weight uses its closest", () => {
 	assert.equal(resolveTheme({ preset: "swiss", fonts: { heading: "syne" }, headingWeight: 800 }).headingWeight, 800);
 });
 
-test("emails keep MailCheap's colors and system fonts, and themes get theirs with Outlook's own", () => {
+test("emails keep Clicksender's colors and system fonts, and themes get theirs with Outlook's own", () => {
 	const plain = getEmailTheme(resolveTheme(null));
 	assert.equal(plain.isDefault, true);
 	assert.equal(plain.text, "#27272a");
@@ -211,7 +211,7 @@ test("emails are in a theme's light colors, with its dark ones for mail apps in 
 	assert.equal(garden.background, "#eef1e8");
 	assert.equal(garden.dark.background, "#000000");
 	const plain = getEmailTheme(resolveTheme(null));
-	assert.equal(plain.background, "#ffffff", "MailCheap's own colors in light");
+	assert.equal(plain.background, "#ffffff", "Clicksender's own colors in light");
 	assert.equal(plain.dark.background, "#0a0a0a");
 });
 
@@ -225,7 +225,7 @@ test("emails can sit on the left, a choice like the others that the website neve
 	assert.deepEqual(getThemeOutput(left).customized, ["emailAlign"]);
 	assert.equal(getEmailTheme(resolveTheme(null)).align, "center");
 	assert.equal(getEmailTheme(resolveTheme(left)).align, "left");
-	assert.equal(getThemeStyleSheet(resolveTheme({ preset: "mailcheap", emailAlign: "left" })), "", "MailCheap's pages stay as they always were");
+	assert.equal(getThemeStyleSheet(resolveTheme({ preset: "mailcheap", emailAlign: "left" })), "", "Clicksender's pages stay as they always were");
 	assert.equal(getThemeStyleSheet(resolveTheme(left)), getThemeStyleSheet(resolveTheme({ preset: "garden" })));
 });
 
@@ -266,7 +266,7 @@ test("a website's stylesheet has the light palette, then what changes in dark mo
 	assert.match(garden, /\.dark body\{--background:#101914;--foreground:#e1eae3;/);
 	assert.match(garden, /\.dark body\{[^}]*color-scheme:dark/);
 	assert.doesNotMatch(garden.split(".dark body")[1], /--radius|--theme-font/, "dark mode changes colors only");
-	assert.doesNotMatch(getThemeStyleSheet(resolveTheme({ preset: "mailcheap", radius: "none" })), /\.dark/, "MailCheap's own colors follow the page");
+	assert.doesNotMatch(getThemeStyleSheet(resolveTheme({ preset: "mailcheap", radius: "none" })), /\.dark/, "Clicksender's own colors follow the page");
 	const branded = getThemeStyleSheet(resolveTheme({ preset: "mailcheap", lightColors: { accent: "#2563eb" } }));
 	assert.match(branded, /body\{--background:#ffffff;[^}]*--primary:#2563eb;/);
 	assert.match(branded, /\.dark body\{--background:#0a0a0a;/);
@@ -330,7 +330,7 @@ test("a website in one mode for everyone has that palette alone, whatever the pa
 	assert.doesNotMatch(getThemeRules(dark, '[data-theme-scope="a1"]'), /\.dark/, "the dashboard's previews show it too");
 	const mailcheap = resolveTheme({ preset: "mailcheap", appearance: "dark" });
 	assert.equal(mailcheap.isDefault, false);
-	assert.match(getThemeStyleSheet(mailcheap), /^body\{--background:#0a0a0a;/, "MailCheap's own colors no longer follow the page");
+	assert.match(getThemeStyleSheet(mailcheap), /^body\{--background:#0a0a0a;/, "Clicksender's own colors no longer follow the page");
 	assert.doesNotMatch(getThemeStyleSheet(mailcheap), /--theme-font|--radius:/, "its fonts and corners stay the page's");
 });
 
@@ -348,7 +348,7 @@ test("emails in one mode for everyone are written in it, without dark colors, an
 	assert.equal(dark.button, "#6cc290");
 	assert.equal(dark.dark, null);
 	assert.equal(dark.scheme, "dark only");
-	assert.equal(getEmailTheme(resolveTheme({ appearance: "light" })).text, "#27272a", "MailCheap's own colors, as emails always had them");
+	assert.equal(getEmailTheme(resolveTheme({ appearance: "light" })).text, "#27272a", "Clicksender's own colors, as emails always had them");
 });
 
 test("link previews and cards take the mode everyone gets, and a card's address names its mode", () => {
@@ -361,7 +361,7 @@ test("link previews and cards take the mode everyone gets, and a card's address 
 	assert.equal(
 		getShareCardUrl({ slug: "notes", theme: { appearance: "dark" } }, issue, "https://app.test"),
 		"https://app.test/archive/notes/og?p=hello&m=dark",
-		"MailCheap's own colors, which name none, name the mode"
+		"Clicksender's own colors, which name none, name the mode"
 	);
 	assert.equal(
 		getShareCardUrl({ slug: "notes", theme: { preset: "midnight", appearance: "dark" } }, issue, "https://app.test"),
@@ -369,10 +369,10 @@ test("link previews and cards take the mode everyone gets, and a card's address 
 	);
 	const mailcheap = resolveTheme({ appearance: "dark" });
 	assert.equal(getShareCardColors(mailcheap).background, "#0a0a0a");
-	assert.match(getIssueBackground("hello", mailcheap), /hsl\(\d+, 30%, 13%\)/, "MailCheap's cards keep their tints, in dark");
+	assert.match(getIssueBackground("hello", mailcheap), /hsl\(\d+, 30%, 13%\)/, "Clicksender's cards keep their tints, in dark");
 });
 
-test("the dashboard's swatches paint each mode's colors, MailCheap's own being the dashboard's", () => {
+test("the dashboard's swatches paint each mode's colors, Clicksender's own being the dashboard's", () => {
 	assert.deepEqual(getSwatchColors(resolveTheme({ preset: "swiss" })), {
 		light: { background: "#ffffff", text: "#111111", accent: "#d92b16" },
 		dark: { background: "#0e0e0e", text: "#f2f2f2", accent: "#ff4a2e" },

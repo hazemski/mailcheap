@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/lib/toast";
 
-// One of MailCheap Cloud's one-off jobs (siteExtensions.adminTasks): a dry run first, then the run, which asks before it
+// One of Clicksender's one-off jobs (siteExtensions.adminTasks): a dry run first, then the run, which asks before it
 // starts. Each goes a part at a time until the server says it's done, showing the rows it wrote about it until then.
 export default function CardAdminTask({ id, title, description }) {
 	const [result, setResult] = useState(null);

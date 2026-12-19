@@ -9,6 +9,8 @@
 
 <h1 align="center">MailCheap</h1>
 
+> **Clicksender** runs this code as a SaaS, with its own name, plans, and a way for customers to send through their own Amazon SES keys. How it's deployed: [DEPLOY.md](DEPLOY.md). Clicksender is built on [MailCheap](https://github.com/marclou/mailcheap), under the same AGPL-3.0 license; the rest of this README is MailCheap's self-hosting guide.
+
 <p align="center">
   Newsletters where you pay for the emails you send, not for dormant subscribers.<br>
   A fraction of the price of beehiiv and the like.

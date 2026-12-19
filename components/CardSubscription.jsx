@@ -37,7 +37,7 @@ export function BadgePlan({ account }) {
 export function getPlanDetails(account) {
 	const plan = getAccountPlan(account);
 	if (isOnFreePlan(account)) {
-		return [`Free ${plan.name} plan from MailCheap`, account.comp.until && `Ends ${formatDate(account.comp.until)}`].filter(Boolean);
+		return [`Free ${plan.name} plan from Clicksender`, account.comp.until && `Ends ${formatDate(account.comp.until)}`].filter(Boolean);
 	}
 	const price = plan && `${usd.format(getPrice(plan, account.interval))} per ${account.interval}`;
 	const blockedEnd = account.newAccountRefund?.pendingAt && !account.newAccountRefund?.declinedAt && !account.newAccountRefund?.refundedAt

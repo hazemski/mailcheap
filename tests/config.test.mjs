@@ -10,9 +10,10 @@ const CLOUD = {
 	STRIPE_SECRET_KEY: "sk_live_x",
 	STRIPE_WEBHOOK_SECRET: "whsec_x",
 	RESEND_API_KEY: "re_x",
+	EMAIL_FROM: "Clicksender <hello@example.com>",
 	OPENAI_MODERATION_API_KEY: "sk-x",
 };
-const CLOUD_KEYS = ["MAILCHEAP_CLOUD", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY", "OPENAI_MODERATION_API_KEY", "OPENAI_API_KEY"];
+const CLOUD_KEYS = ["MAILCHEAP_CLOUD", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY", "EMAIL_FROM", "SUPPORT_EMAIL", "OPENAI_MODERATION_API_KEY", "OPENAI_API_KEY"];
 
 async function withEnv(values, run) {
 	const previous = { ...process.env };
@@ -40,36 +41,36 @@ test("the server doesn't start with a short secret or hash key", () =>
 	withEnv(STRONG, () => {
 		assert.doesNotThrow(register);
 		process.env.SUPPRESSION_HASH_KEY = "short";
-		assert.throws(register, /MailCheap can't start\. SUPPRESSION_HASH_KEY must be at least 32 characters/);
+		assert.throws(register, /Clicksender can't start\. SUPPRESSION_HASH_KEY must be at least 32 characters/);
 		process.env.SUPPRESSION_HASH_KEY = STRONG.SUPPRESSION_HASH_KEY;
 		process.env.BETTER_AUTH_SECRET = "short";
-		assert.throws(register, /MailCheap can't start\. BETTER_AUTH_SECRET must be at least 32 characters/);
+		assert.throws(register, /Clicksender can't start\. BETTER_AUTH_SECRET must be at least 32 characters/);
 	}));
 
-test("MailCheap Cloud needs both Stripe keys and RESEND_API_KEY; a self-hosted server needs none of them", () => {
+test("Clicksender needs both Stripe keys and RESEND_API_KEY; a self-hosted server needs none of them", () => {
 	assert.deepEqual(getConfigProblems(CLOUD), []);
-	for (const name of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY"]) {
+	for (const name of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY", "EMAIL_FROM"]) {
 		const problems = getConfigProblems({ ...CLOUD, [name]: " " });
 		assert.equal(problems.length, 1, name);
 		assert.match(problems[0], new RegExp(`MAILCHEAP_CLOUD is true, so ${name} has to be set`));
 	}
 	assert.match(
 		getConfigProblems({ ...STRONG, MAILCHEAP_CLOUD: "true" })[0],
-		/so STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) have to be set: the cloud bills through Stripe, sends its own emails through Resend and checks issues and who sends them through OpenAI/
+		/so STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, EMAIL_FROM, OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) have to be set: the cloud bills through Stripe, sends its own emails through Resend from EMAIL_FROM and checks issues and who sends them through OpenAI/
 	);
 	assert.deepEqual(getConfigProblems(STRONG), [], "self-hosted: no Stripe, no Resend");
 	assert.deepEqual(getConfigProblems({ ...STRONG, MAILCHEAP_CLOUD: "yes" }), [], "only exactly true is the cloud");
 });
 
-test("MailCheap Cloud doesn't start without an OpenAI key, which would let every issue and sender through unchecked", () => {
+test("Clicksender doesn't start without an OpenAI key, which would let every issue and sender through unchecked", () => {
 	const { OPENAI_MODERATION_API_KEY: _key, ...withoutKey } = CLOUD;
 	assert.deepEqual(getConfigProblems(withoutKey), [
-		"MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY (or OPENAI_API_KEY) has to be set: the cloud bills through Stripe, sends its own emails through Resend and checks issues and who sends them through OpenAI.",
+		"MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY (or OPENAI_API_KEY) has to be set: the cloud bills through Stripe, sends its own emails through Resend from EMAIL_FROM and checks issues and who sends them through OpenAI.",
 	]);
 	assert.deepEqual(getConfigProblems({ ...withoutKey, OPENAI_MODERATION_API_KEY: " " }).length, 1, "blank is missing");
 	assert.deepEqual(getConfigProblems({ ...withoutKey, OPENAI_API_KEY: "sk-x" }), [], "the content check's other name does too");
 	assert.deepEqual(getConfigProblems({ ...STRONG }), [], "a self-hosted server checks nothing without one, and starts");
-	return withEnv(withoutKey, () => assert.throws(register, /MailCheap can't start\. MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) has to be set/));
+	return withEnv(withoutKey, () => assert.throws(register, /Clicksender can't start\. MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) has to be set/));
 });
 
 test("the cloud refuses to start without Stripe or Resend, and its health check fails with the reason", async () => {
@@ -82,7 +83,7 @@ test("the cloud refuses to start without Stripe or Resend, and its health check 
 		assert.equal(healthy.headers.get("cache-control"), "no-store");
 
 		delete process.env.STRIPE_SECRET_KEY;
-		assert.throws(register, /MailCheap can't start\. MAILCHEAP_CLOUD is true, so STRIPE_SECRET_KEY has to be set/);
+		assert.throws(register, /Clicksender can't start\. MAILCHEAP_CLOUD is true, so STRIPE_SECRET_KEY has to be set/);
 		const failing = await GET();
 		assert.equal(failing.status, 503);
 		const body = await failing.json();
@@ -101,7 +102,7 @@ test("a self-hosted server signs in ALLOWED_EMAILS, its @domains and ADMIN_EMAIL
 		assert.equal(isEmailAllowed(email, env), false, String(email));
 	}
 	assert.equal(isEmailAllowed("jane@example.com", {}), false, "never open by default");
-	assert.equal(isEmailAllowed("anyone@anywhere.dev", { MAILCHEAP_CLOUD: "true" }), true, "MailCheap Cloud takes anyone");
+	assert.equal(isEmailAllowed("anyone@anywhere.dev", { MAILCHEAP_CLOUD: "true" }), true, "Clicksender takes anyone");
 });
 
 test("ADMIN_EMAILS is a comma-separated list, trimmed and lowercased", () => {
@@ -129,9 +130,9 @@ test("ADMIN_ALERT_EMAILS is where the admins' alerts are emailed, and without an
 
 test("URGENT_REPLY_TO is where replies to an owner's urgent emails go, and anything that isn't one address leaves the usual one", () => {
 	assert.equal(getUrgentReplyTo({ MAILCHEAP_CLOUD: "true", URGENT_REPLY_TO: " owner-help@example.com " }), "owner-help@example.com");
-	assert.equal(getUrgentReplyTo({ MAILCHEAP_CLOUD: "true" }), "hello@mailcheap.ai", "support's, without one");
+	assert.equal(getUrgentReplyTo({ MAILCHEAP_CLOUD: "true", SUPPORT_EMAIL: "support@example.com" }), "support@example.com", "support's, without one");
 	for (const value of ["owner-help", "Owner <owner-help@example.com>", "a@example.com, b@example.com", "owner help@example.com"]) {
-		assert.equal(getUrgentReplyTo({ MAILCHEAP_CLOUD: "true", URGENT_REPLY_TO: value }), "hello@mailcheap.ai", value);
+		assert.equal(getUrgentReplyTo({ MAILCHEAP_CLOUD: "true", SUPPORT_EMAIL: "support@example.com", URGENT_REPLY_TO: value }), "support@example.com", value);
 	}
 	assert.equal(getUrgentReplyTo({ URGENT_REPLY_TO: "owner-help@example.com" }), "owner-help@example.com", "a self-hosted server too");
 	assert.equal(getUrgentReplyTo({}), null, "else EMAIL_FROM gets the replies there");
@@ -142,7 +143,7 @@ test("REVIEW_REPLY_TO is where replies to a review's emails go, else where the u
 	assert.equal(getReviewReplyTo({ ...cloud, REVIEW_REPLY_TO: " reviewer@example.com " }), "reviewer@example.com");
 	assert.equal(getReviewReplyTo(cloud), "owner-help@example.com", "the urgent ones', without one");
 	assert.equal(getReviewReplyTo({ ...cloud, REVIEW_REPLY_TO: "Reviewer <reviewer@example.com>" }), "owner-help@example.com", "only an address");
-	assert.equal(getReviewReplyTo({ MAILCHEAP_CLOUD: "true" }), "hello@mailcheap.ai", "support's, without either");
+	assert.equal(getReviewReplyTo({ MAILCHEAP_CLOUD: "true", SUPPORT_EMAIL: "support@example.com" }), "support@example.com", "support's, without either");
 });
 
 test("REVIEW_SIGNIN_EMAIL signs in with REVIEW_SIGNIN_CODE only when both are set and the code is 6 digits", () => {

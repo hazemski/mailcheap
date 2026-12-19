@@ -11,7 +11,9 @@ import { activate, anonymous, as, form, signIn, startTestApp } from "./helpers/a
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DASHBOARD_DIRECTORIES = ["app/(app)", "app/(account)"];
 // The signed-in user's own profile and account deletion, like sign-in: no API key or connected app may reach them.
-const USER_ACTION_FILES = new Set(["app/(account)/account/actions.js"]);
+// The account's own Amazon SES keys are typed in the dashboard only, never through the API or MCP, where an AI assistant
+// would read them.
+const USER_ACTION_FILES = new Set(["app/(account)/account/actions.js", "app/(app)/domains/own-ses-actions.js"]);
 // Which newsletter the dashboard shows is its own state, a cookie the API has no use for: its actions may read it
 // (lib/selected-newsletter.js), and switching it is the one action that runs nothing of the API's.
 const ALLOWED_IMPORTS = new Set([

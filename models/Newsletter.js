@@ -7,7 +7,7 @@ import { SUMMARY_FREQUENCIES } from "../lib/summary.js";
 
 // The review of who sends it (lib/sender-review.js): where it's at, what the admins read of it (summary, reasons and the
 // questions it suggests), the questions an admin asked its owner and their answers, and the decision. contacts: the
-// people its next issue reached when it was checked. details: what MailCheap Cloud's review keeps for itself
+// people its next issue reached when it was checked. details: what Clicksender's review keeps for itself
 // (siteExtensions.senderReview).
 const senderReviewSchema = new mongoose.Schema(
 	{
@@ -88,7 +88,7 @@ const newsletterSchema = new mongoose.Schema(
 		// then keep working, until the account is purged.
 		pastHosts: { type: [String], default: undefined },
 		// The shared address's sending domain, <slug>.<shared domain>, in the account's tenant at the email
-		// provider, with the DNS records MailCheap published for it on the shared domain (lib/shared-sender.js).
+		// provider, with the DNS records Clicksender published for it on the shared domain (lib/shared-sender.js).
 		sharedSender: {
 			domain: { type: String, lowercase: true, trim: true },
 			provider: { type: String },
@@ -120,7 +120,7 @@ const newsletterSchema = new mongoose.Schema(
 		},
 		// Its own HTML for the head of its website's pages, only ever sent on its own domain (lib/website-code.js).
 		customCode: { type: String },
-		// What readers read as they sign up, in its owner's words; null is MailCheap's (lib/reader-texts.js).
+		// What readers read as they sign up, in its owner's words; null is Clicksender's (lib/reader-texts.js).
 		texts: Object.fromEntries(READER_TEXT_KEYS.map((key) => [key, { type: String, trim: true }])),
 		// New signups get an email with a link and only join once they click it (confirmed opt-in).
 		requireConfirmation: { type: Boolean, default: false },
@@ -180,12 +180,12 @@ const newsletterSchema = new mongoose.Schema(
 		// Its other forms, each with an ID of its own.
 		signupForms: { type: [signupFormSchema], default: undefined },
 		// Dashboard helpers its owner closed: ownDomain, the step the own-domain helper suggested (lib/sender-rules.js), and
-		// inboxCheck, when the settings card about getting MailCheap's emails in their inbox went (lib/inbox-check.js).
+		// inboxCheck, when the settings card about getting Clicksender's emails in their inbox went (lib/inbox-check.js).
 		dismissedNudges: {
 			ownDomain: { type: String },
 			inboxCheck: { type: Date },
 		},
-		// What MailCheap emails its owner about it, a choice for each kind: summary, how often its summary email comes
+		// What Clicksender emails its owner about it, a choice for each kind: summary, how often its summary email comes
 		// (lib/summary.js), weekly while unset.
 		notifications: {
 			summary: { type: String, enum: SUMMARY_FREQUENCIES },
@@ -197,7 +197,7 @@ const newsletterSchema = new mongoose.Schema(
 			at: { type: Date },
 		},
 		// Its get-started panel (lib/get-started.js), closed by its owner or finished: either hides it for good, on every
-		// device. The account's other newsletters keep theirs. themeChosenAt: a theme preset picked, MailCheap's own
+		// device. The account's other newsletters keep theirs. themeChosenAt: a theme preset picked, Clicksender's own
 		// included, which does the panel's design step.
 		getStarted: {
 			dismissedAt: { type: Date },

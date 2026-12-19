@@ -42,7 +42,7 @@ test("a newsletter saved without cleanup has it off, and saved numbers win over 
 	assert.deepEqual(getCleanupSettings(null), { enabled: false, issues: 6, days: 180 });
 });
 
-test("on MailCheap Cloud it's always on, whatever the newsletter saved, with its numbers", () => {
+test("on Clicksender it's always on, whatever the newsletter saved, with its numbers", () => {
 	const always = { isAlwaysOn: true };
 	assert.deepEqual(getCleanupSettings({ slug: "weekly", cleanup: { enabled: false, issues: 8 } }, always), { enabled: true, issues: 8, days: 180 });
 	assert.deepEqual(getCleanupSettings({ slug: "weekly" }, always), { enabled: true, issues: 6, days: 180 });

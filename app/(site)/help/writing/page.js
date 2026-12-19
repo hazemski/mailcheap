@@ -7,6 +7,7 @@ import { MAX_AUTHORS } from "@/lib/author-rules";
 import { formatNumber } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { MAX_PRINTED_TEXT } from "@/lib/plain-values";
+import { UPLOAD_LIMIT } from "@/lib/actions/uploads";
 import { getSignupScale } from "@/lib/plans";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { MAX_SECTION_GROUPS, MAX_SECTIONS } from "@/lib/sections";
@@ -114,7 +115,14 @@ export default function WritingPage() {
 			<p>
 				Paste a picture, drop it in the editor, or type <kbd>/</kbd> and pick Image to upload one or use one you uploaded before. PNG,
 				JPEG, GIF and WebP work, under 4 MB. Wider pictures are resized to 1,200 pixels. A picture shows at once and uploads in the
-				background, and its address never changes, so sent emails keep showing it.
+				background, and its address never changes, so sent emails keep showing it. You can upload {UPLOAD_LIMIT.limit} pictures an hour. The <LinkApp href="/media">Media page</LinkApp> shows every picture you uploaded, and uploads new ones: click one to copy its link.
+				{isCloud() && (
+					<>
+						{" "}
+						Each plan has room for so many megabytes of pictures, in the{" "}
+						<Link href={getHelpHref("plans", "plans")}>table of plans</Link>.
+					</>
+				)}
 			</p>
 			<p>
 				Drag the handles on a picture&apos;s sides to resize it. Point at it to show its toolbar, inside its top edge (on a touch
@@ -368,7 +376,7 @@ export default function WritingPage() {
 				Every email ends with its footer, which the editor shows under your issue: why readers get it, with your newsletter&apos;s
 				name, the link to unsubscribe and your postal address, which anti-spam laws ask for. It goes in every email and can&apos;t be
 				removed.
-				{isCloud() && " Until you set your own address, it's MailCheap's business address."}
+				{isCloud() && " Until you set your own address, it's Clicksender's business address."}
 			</p>
 			<p>
 				Edit name and Edit address, under it, open your newsletter&apos;s settings in a new tab: its name on the{" "}
@@ -454,7 +462,7 @@ export default function WritingPage() {
 				<code>{UNSUBSCRIBE_PLACEHOLDER}</code> in its link, quotes around it or not: the footer is then left out, so add your postal
 				address to the HTML too.
 				Names and fields go in its text, or in an attribute between quotes: one anywhere else in its code, like a comment, a style
-				sheet or an attribute without quotes, has a person at MailCheap{" "}
+				sheet or an attribute without quotes, has a person at Clicksender{" "}
 				<Link href={getHelpHref("sending", "content-check")}>look at the issue</Link> before it goes out.{" "}
 				<Link href={getHelpHref("api-and-ai")}>API and AI assistants</Link>
 			</p>

@@ -174,7 +174,7 @@ function event(user, message, fields) {
 
 // The owner's and the admins', whose says it needs them.
 function alertsSince(index) {
-	return platformEmails.slice(index).filter(({ subject }) => /^\[MailCheap\] (Action needed: )?Account blocked$/.test(subject));
+	return platformEmails.slice(index).filter(({ subject }) => /^\[Clicksender\] (Action needed: )?Account blocked$/.test(subject));
 }
 
 function assertError(response, status, code) {
@@ -342,12 +342,12 @@ describe("what blocks an account", () => {
 
 		let emailsBefore = platformEmails.length;
 		await event(user, messages[0], { type: "complaint" });
-		assert.deepEqual(subjectsSince(emailsBefore), ["complaints@example.com [MailCheap] Spam complaint"], "only the usual notice");
+		assert.deepEqual(subjectsSince(emailsBefore), ["complaints@example.com [Clicksender] Spam complaint"], "only the usual notice");
 
 		emailsBefore = platformEmails.length;
 		await event(user, messages[1], { type: "complaint" });
 		assert.equal((await loadAccount(user)).status, "active", "2 complaints never block");
-		assert.deepEqual(subjectsSince(emailsBefore), ["complaints@example.com [MailCheap] Bounces, complaints or refusals are high"]);
+		assert.deepEqual(subjectsSince(emailsBefore), ["complaints@example.com [Clicksender] Bounces, complaints or refusals are high"]);
 
 		emailsBefore = platformEmails.length;
 		await event(user, messages[2], { type: "complaint" });
@@ -374,7 +374,7 @@ describe("what blocks an account", () => {
 		assert.match(paused.pauseReason, /^Bounce rate of 5.00% on this campaign \(limit 2.50%\)\. Check where these contacts came from before you resume/);
 		assert.equal((await loadCampaign(user, other)).status, "sent");
 		const emails = platformEmails.slice(emailsBefore);
-		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["campaign-warning@example.com"], "[MailCheap] Campaign paused"]], "no admin email");
+		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["campaign-warning@example.com"], "[Clicksender] Campaign paused"]], "no admin email");
 
 		assert.deepEqual(await as(user, () => m.campaigns.resumeCampaign(warned)), { ok: true });
 		assert.equal(sentCount(await runJobs(user)), 3, "the same rates don't pause it again");
@@ -515,7 +515,7 @@ describe("unblocking", () => {
 		const emailsBefore = platformEmails.length;
 		assert.deepEqual(await as(admin, () => m.admin.unblockAccountAction(String(user.accountId))), { ok: true });
 		assert.equal((await loadCampaign(user, id)).status, "paused");
-		const unblocked = platformEmails.slice(emailsBefore).filter(({ subject }) => subject === "[MailCheap] Account unblocked");
+		const unblocked = platformEmails.slice(emailsBefore).filter(({ subject }) => subject === "[Clicksender] Account unblocked");
 		assert.deepEqual(
 			unblocked.map(({ to }) => to),
 			[["unblock@example.com"]],

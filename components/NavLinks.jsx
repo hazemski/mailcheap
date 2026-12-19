@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Globe, KeyRound, LayoutGrid, Send, Settings, Shield, Users, Workflow } from "lucide-react";
+import { Globe, Image, KeyRound, LayoutGrid, Send, Settings, Shield, Users, Workflow } from "lucide-react";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +58,7 @@ const NEWSLETTER_ITEMS = [
 	{ href: "/campaigns", label: "Campaigns", icon: Send },
 	{ href: "/automations", label: "Automations", icon: Workflow, role: "admin" },
 	{ href: "/contacts", label: "Contacts", icon: Users },
+	{ href: "/media", label: "Media", icon: Image },
 	{ href: "/newsletters", label: "Settings", icon: Settings, role: "admin" },
 ];
 

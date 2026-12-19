@@ -16,7 +16,7 @@ test("soft and hard bounce lines become a short reason without the classificatio
 	);
 });
 
-test("MailCheap's own skip and fail strings, and provider API paths, stay out", () => {
+test("Clicksender's own skip and fail strings, and provider API paths, stay out", () => {
 	assert.equal(sanitizeDeliveryReason("Its send went on to its readers, and it would have been their first email"), null);
 	assert.equal(sanitizeDeliveryReason("Its send ended before it reached them"), null);
 	assert.equal(

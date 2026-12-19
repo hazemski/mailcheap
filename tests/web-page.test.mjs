@@ -215,7 +215,7 @@ describe("an issue's page on the website", () => {
 		assert.equal(elsewhere.status, 400, "a picture from anywhere could change after the page was checked");
 		assert.match(elsewhere.body.error.message, /page's own pictures, or an image uploaded/);
 		await upload(user, "https://cdn.example.com/picked.png");
-		assert.equal((await patch(user, id, { image: "https://cdn.example.com/picked.png" })).status, 200, "one uploaded to MailCheap");
+		assert.equal((await patch(user, id, { image: "https://cdn.example.com/picked.png" })).status, 200, "one uploaded to Clicksender");
 		assert.equal((await shown(user, id)).thumbnailUrl, "https://cdn.example.com/picked.png");
 		const other = await customer("web-sent-other@example.com");
 		await upload(other, "https://cdn.example.com/theirs.png");

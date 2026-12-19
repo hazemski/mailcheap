@@ -18,7 +18,7 @@ const accountSchema = new mongoose.Schema(
 		currentPeriodStart: { type: Date },
 		currentPeriodEnd: { type: Date },
 		cancelAt: { type: Date },
-		// When MailCheap paused the plan's billing because the account is blocked (lib/billing-pause.js): Stripe keeps the
+		// When Clicksender paused the plan's billing because the account is blocked (lib/billing-pause.js): Stripe keeps the
 		// subscription active and voids its renewals until unblocking resumes it. A pause set by hand in Stripe isn't here.
 		billingPausedAt: { type: Date },
 		// While the hourly check ends the plan of an account blocked too long (lib/billing-pause.js): unblocking waits
@@ -28,7 +28,7 @@ const accountSchema = new mongoose.Schema(
 		// until, a hold set aside on the card, endedBy). lib/legacy-pending-plans.js ends the ones left without a charge
 		// and unsets it.
 		pendingPlan: { type: mongoose.Schema.Types.Mixed },
-		// A new account MailCheap couldn't take on board (lib/new-account-refund.js): its newsletter rejected or the account
+		// A new account Clicksender couldn't take on board (lib/new-account-refund.js): its newsletter rejected or the account
 		// blocked before a second issue went out and before its plan renewed. Refunds are never automatic: pendingAt records
 		// the request for Marc, who approves (cancel + refund) or declines (billing stays paused). approvedAt: he approved,
 		// and the hourly check finishes Stripe until refundedAt. declinedAt: no refund. amount/currency: what was paid, then
@@ -112,6 +112,26 @@ const accountSchema = new mongoose.Schema(
 			tenantStatusAt: { type: Date },
 			lastFinding: { type: String },
 		},
+		// The customer's own Amazon SES (lib/own-ses.js): their keys, encrypted with CREDENTIALS_ENCRYPTION_KEY
+		// (lib/credentials.js) and never sent to a browser, and what Clicksender created in their AWS account with them.
+		ownSes: {
+			status: { type: String, enum: ["pending", "active", "broken"] },
+			statusReason: { type: String },
+			region: { type: String },
+			accessKeyId: { type: String, select: false },
+			secretAccessKey: { type: String, select: false },
+			keyHint: { type: String },
+			awsAccountId: { type: String },
+			topicArn: { type: String },
+			tenantName: { type: String },
+			tenantArn: { type: String },
+			configurationSet: { type: String },
+			maxSendRate: { type: Number },
+			productionAccess: { type: Boolean },
+			connectedAt: { type: Date },
+			activeAt: { type: Date },
+			checkedAt: { type: Date },
+		},
 		// The account's PostShiba tenant (slug mc-<accountId>) and SMTP credentials, created when its plan starts
 		// (lib/email-provider/postshiba.js).
 		postshiba: {
@@ -161,7 +181,7 @@ const accountSchema = new mongoose.Schema(
 			checklistDismissedAt: { type: Date },
 			checklistFinishedAt: { type: Date },
 		},
-		// The changelog entries, by id, its owner closed the dashboard's what's new card on: MailCheap Cloud's WhatsNew
+		// The changelog entries, by id, its owner closed the dashboard's what's new card on: Clicksender's WhatsNew
 		// site extension (components/SiteExtensions.jsx) only lists the others.
 		changelog: {
 			seen: { type: [String], default: undefined },
@@ -195,10 +215,18 @@ const accountSchema = new mongoose.Schema(
 			],
 			default: undefined,
 		},
+		// The campaign emails it can send in 24 hours (lib/send-limit.js): doubled after each send that went out well, or set
+		// by an admin (by: their email). Unset: SEND_LIMIT_START.
+		sendLimit: {
+			daily: { type: Number, min: 0 },
+			raisedAt: { type: Date },
+			by: { type: String, trim: true },
+		},
 		// Set by an admin; they replace the plan's numbers.
 		limitOverrides: {
 			emailsPerMonth: { type: Number, min: 0 },
 			subscribers: { type: Number, min: 0 },
+			imageStorageMb: { type: Number, min: 0 },
 		},
 		// A free plan an admin gave from /admin (lib/billing.js grantFreePlan): the plan's limits without Stripe, from
 		// grantedAt until `until`, or with no end. Ending it sets `until`. by: the admin's email.

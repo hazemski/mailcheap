@@ -214,7 +214,7 @@ test("needs a look never names the email provider, in alert titles or pause reas
 	assert.doesNotMatch(JSON.stringify(attention), /PostShiba|\bSES\b/);
 });
 
-test("a one-off job runs for admins only, on MailCheap Cloud, a part at a time, and as a dry run unless asked otherwise", async () => {
+test("a one-off job runs for admins only, on Clicksender, a part at a time, and as a dry run unless asked otherwise", async () => {
 	const { siteExtensions } = await import("@/lib/site-extensions");
 	const runs = [];
 	const task = {

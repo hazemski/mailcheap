@@ -43,7 +43,7 @@ MailCheap Cloud's marketing site, analytics, support chat and its own checks of 
 ## Rules
 
 - The code is public: never commit secrets, keys, tokens or personal data (emails, phone numbers, addresses, customers' data), in code, tests, fixtures or commit messages. Tests use `example.com` and made-up values.
-- Write "MailCheap" in display text: copy, titles, emails, docs, comments. Lowercase in identifiers and machine names: `mailcheap.ai`, `MAILCHEAP_CLOUD`, `LogoMailcheap`, package and file names.
+- This copy runs as **Clicksender**, built on MailCheap. Write "Clicksender" in display text: copy, titles, emails, docs, comments. Machine names inherited from MailCheap stay as they are, since data and settings already use them: `MAILCHEAP_CLOUD` (Clicksender's SaaS mode), the `mc-` tenant prefix, the `mailcheap` Feedback-ID suffix and theme preset id, package and file names. The marketing site, terms, privacy, DPA and source links come from `MARKETING_URL`, `TERMS_URL`, `PRIVACY_URL`, `DPA_URL` and `SOURCE_CODE_URL` (`getSiteLinks()`, `lib/config.js`). `DEPLOY.md` is how Clicksender runs in production.
 - Copy is plain and short, in sentence case: only the first word of a title or a button is capitalized.
 - Don't say what's obvious. A new field, option or feature gets a label, not a line under it saying what it does or why it's there, and changing how something works doesn't add a sentence explaining the change: the people using MailCheap get it, and the help center explains the rest.
 - A website the dashboard or a page shows, like a link in a report, a domain or a social profile, has its favicon next to it: `ImageFavicon` (`lib/favicon.js`), or a globe when there's no website to ask.

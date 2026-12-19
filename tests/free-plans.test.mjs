@@ -20,7 +20,7 @@ const TOMORROW = new Date(Date.now() + DAY * 1000).toISOString().slice(0, 10);
 const GROWTH_MONTHLY = {
 	id: "price_growth_monthly",
 	object: "price",
-	lookup_key: "mailcheap_growth_monthly",
+	lookup_key: "clicksender_growth_monthly",
 	unit_amount: 3900,
 	currency: "usd",
 	recurring: { interval: "month" },

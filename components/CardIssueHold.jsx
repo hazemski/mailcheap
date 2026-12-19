@@ -22,7 +22,7 @@ export default function CardIssueHold({ kind, title, campaigns = null, count = 1
 				title="Your sending is in review"
 				text={
 					<>
-						A person at MailCheap{getReviewerAside()} takes a look before your next emails go out, and {reply}. Welcome and confirmation
+						A person at Clicksender{getReviewerAside()} takes a look before your next emails go out, and {reply}. Welcome and confirmation
 						emails keep going out. <LinkHelp article="sending" section="in-review" />
 					</>
 				}
@@ -41,7 +41,7 @@ export default function CardIssueHold({ kind, title, campaigns = null, count = 1
 			title={!campaigns ? "This issue is in review" : isMany ? `${count} issues are in review` : "An issue is in review"}
 			text={
 				<>
-					A person at MailCheap{getReviewerAside()} {look} out, and {reply}.{" "}
+					A person at Clicksender{getReviewerAside()} {look} out, and {reply}.{" "}
 					<LinkHelp article="sending" section={isCheck ? "in-review" : "content-check"} />
 				</>
 			}

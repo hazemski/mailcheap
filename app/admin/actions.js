@@ -21,6 +21,7 @@ import {
 } from "@/lib/content-review-decisions";
 import { getGlobalSuppression, removeGlobalSuppression } from "@/lib/global-suppressions";
 import { getPlan } from "@/lib/plans";
+import { setSendLimit } from "@/lib/send-limit";
 import { approveSenderReview, askSenderQuestions, rejectSenderReview, revokeSenderApproval } from "@/lib/sender-review-decisions";
 import { setDomainStart, startDomainOver } from "@/lib/sender-warmup";
 import { queueCampaign } from "@/lib/sending";
@@ -320,10 +321,12 @@ export async function saveLimits(_state, formData) {
 	const accountId = String(formData.get("accountId") ?? "");
 	if (!isValidObjectId(accountId)) return { error: "Account not found" };
 	const limits = { emailsPerMonth: readLimit(formData.get("emailsPerMonth")), subscribers: readLimit(formData.get("subscribers")) };
-	if (Object.values(limits).some(Number.isNaN)) return { error: "Use whole numbers, or leave empty for the plan's" };
+	const emailsPerDay = formData.has("emailsPerDay") ? readLimit(formData.get("emailsPerDay")) : null;
+	if ([...Object.values(limits), emailsPerDay].some(Number.isNaN)) return { error: "Use whole numbers, or leave empty for the plan's" };
 
 	if (!(await setLimitOverrides(accountId, limits))) return { error: "Account not found" };
-	console.info(`[admin] ${admin.email} set limits for account ${accountId}: ${JSON.stringify(limits)}`);
+	if (emailsPerDay !== null) await setSendLimit(accountId, { daily: emailsPerDay, by: admin.email });
+	console.info(`[admin] ${admin.email} set limits for account ${accountId}: ${JSON.stringify({ ...limits, emailsPerDay })}`);
 	revalidatePath("/admin");
 	return { ok: true, savedAt: Date.now() };
 }
@@ -376,7 +379,7 @@ export async function removeUndeliverableAddress(email) {
 	return { ok: true, restored: removed.restored };
 }
 
-// A part of one of MailCheap Cloud's one-off jobs (siteExtensions.adminTasks): the overview asks again with the cursor it
+// A part of one of Clicksender's one-off jobs (siteExtensions.adminTasks): the overview asks again with the cursor it
 // got until there's none. Anything but dryRun: false is a dry run.
 export async function runAdminTaskAction(id, { dryRun, cursor } = {}) {
 	const admin = await requireAdmin();

@@ -3,7 +3,7 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { DELETION_GRACE_DAYS } from "@/lib/account-deletion";
 import { isGoogleEnabled } from "@/lib/auth";
-import { isCloud } from "@/lib/config";
+import { getSiteLinks, isCloud } from "@/lib/config";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 
 export const metadata = getHelpPageMetadata("account");
@@ -13,7 +13,7 @@ export default function AccountPage() {
 		<ArticleHelp slug="account">
 			<h2 id="sign-in">Signing in</h2>
 			<p>
-				You sign in {isGoogleEnabled() ? "with Google, or " : ""}with a code MailCheap emails to your address. The address can&apos;t
+				You sign in {isGoogleEnabled() ? "with Google, or " : ""}with a code Clicksender emails to your address. The address can&apos;t
 				be changed. Your name and photo are on the <LinkApp href="/account">Account page</LinkApp>, opened from the menu at the bottom
 				of the sidebar, along with
 				{isCloud() ? " your plan and" : ""} the deletion of your account.
@@ -34,13 +34,13 @@ export default function AccountPage() {
 				</p>
 			)}
 
-			{isCloud() && (
+			{isCloud() && getSiteLinks().dpa && (
 				<>
 					<h2 id="dpa">Data processing agreement</h2>
 					<p>
 						If you need a signed GDPR Article 28 agreement for your subscribers (with EU standard contractual clauses, module 2),
-						open the <LinkApp href="/account">Account page</LinkApp> and use Data processing agreement, or read it at{" "}
-						<a href="/dpa">mailcheap.ai/dpa</a>. Using MailCheap means you agree to it.
+						open the <LinkApp href="/account">Account page</LinkApp> and use Data processing agreement, or{" "}
+						<a href={getSiteLinks().dpa}>read it here</a>. Using Clicksender means you agree to it.
 					</p>
 				</>
 			)}
@@ -61,7 +61,7 @@ export default function AccountPage() {
 				</li>
 			</ul>
 			<p>
-				Then click Delete account and type the code MailCheap emails you. Your account stops at once: you&apos;re signed out
+				Then click Delete account and type the code Clicksender emails you. Your account stops at once: you&apos;re signed out
 				everywhere, your API keys are revoked, connected apps are disconnected, nothing is sent, and your websites go offline.
 			</p>
 

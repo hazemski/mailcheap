@@ -18,7 +18,7 @@ export default function DeliverabilityPage() {
 			<h2 id="bounces">Bounces</h2>
 			<p>
 				A hard bounce means the address doesn&apos;t exist or can&apos;t receive email. The contact becomes bounced and never gets
-				another email, and MailCheap remembers the address for every sender for 180 days. A soft bounce, like a full mailbox, is
+				another email, and Clicksender remembers the address for every sender for 180 days. A soft bounce, like a full mailbox, is
 				temporary and changes nothing.
 			</p>
 
@@ -34,8 +34,8 @@ export default function DeliverabilityPage() {
 				Some inboxes, like Gmail and Mail.ru, refuse an email they read as unwanted, which mostly happens when many readers on a
 				list never signed up for it: a list whose readers signed up for your newsletter almost never gets one. The contact stays
 				as it is, and a refusal from a mailbox provider like these counts toward the levels below, and never blocks your account.
-				Refusals about MailCheap&apos;s own sending servers, or that an inbox gives many senders at once, never count against you:
-				MailCheap takes care of those.
+				Refusals about Clicksender&apos;s own sending servers, or that an inbox gives many senders at once, never count against you:
+				Clicksender takes care of those.
 			</p>
 
 			<h2 id="unsubscribes">Unsubscribes</h2>
@@ -60,7 +60,7 @@ export default function DeliverabilityPage() {
 			<p>
 				When more than {formatPercent(hold.refusalRate)} of its emails are refused (at least {hold.minRefusals}),{" "}
 				{isCloud()
-					? `a person at MailCheap takes a look before the rest goes out instead, even when it paused already, and we typically reply within ${REVIEW_REPLY_HOURS} hours.`
+					? `a person at Clicksender takes a look before the rest goes out instead, even when it paused already, and we typically reply within ${REVIEW_REPLY_HOURS} hours.`
 					: "an admin of this server takes a look before the rest goes out instead, even when it paused already, and lets it go on from the admin page."}{" "}
 				The campaign&apos;s page says it&apos;s in review, and you get an email.
 				{isCloud() && (
@@ -92,7 +92,7 @@ export default function DeliverabilityPage() {
 			<p>
 				Past {formatPercent(block.bounceRate)} hard bounces (at least {block.minBounces}) or {formatPercent(block.complaintRate)}{" "}
 				complaints (at least {block.minComplaints}), the whole account is blocked. So is an account whose email reaches a spam trap,
-				an address that exists only on bought, scraped or old lists. MailCheap also adds up each account&apos;s sends of the last{" "}
+				an address that exists only on bought, scraped or old lists. Clicksender also adds up each account&apos;s sends of the last{" "}
 				{ACCOUNT_CHECK_DAYS} days, so sends that each stay just under the levels add up too
 				{isCloud() && ", as does a high spam rate reported by Gmail"}.
 			</p>
@@ -100,7 +100,7 @@ export default function DeliverabilityPage() {
 				A form on a website takes whatever address someone types in, and a script can fill it in with strangers&apos; addresses. So
 				complaints and spam traps from people who signed up through your form in the last {formatCount(LIMITS.signupDays, "day")} only
 				pause your send, never block your account: check your form&apos;s latest signups, then resume. If many more come after
-				that, a person at MailCheap takes a look before the rest of it goes out.
+				that, a person at Clicksender takes a look before the rest of it goes out.
 			</p>
 			<p>
 				A blocked account stops every newsletter&apos;s sends, welcome and confirmation emails, imports, new contacts and its tracked
@@ -117,7 +117,7 @@ export default function DeliverabilityPage() {
 					invoices and canceling. If it&apos;s still blocked {BLOCKED_PLAN_DAYS} days later, your plan ends: your newsletters,
 					contacts and campaigns are kept, and you can pick a plan again once it&apos;s unblocked. A new account, blocked before its
 					second issue and before its plan renews, may have its plan canceled and its payment refunded in full once a person at
-					MailCheap decides.{" "}
+					Clicksender decides.{" "}
 					<Link href={getHelpHref("plans", "first-payment")}>Your first payment</Link>
 				</p>
 			)}
@@ -131,7 +131,7 @@ export default function DeliverabilityPage() {
 
 			<h2 id="inbox">Reaching the inbox</h2>
 			<p>
-				Every email MailCheap sends goes out from a verified domain, signed so inboxes can check it comes from you, and MailCheap
+				Every email Clicksender sends goes out from a verified domain, signed so inboxes can check it comes from you, and Clicksender
 				keeps your list healthy for you: an address that bounces or a reader who marks an email as spam never gets another one, and
 				new contacts get your first issue in steps. Your readers&apos; inboxes then learn from how they treat your issues, like the
 				ones they open and reply to. A few things help them along:
@@ -168,7 +168,7 @@ export default function DeliverabilityPage() {
 			</ul>
 			{isCloud() && (
 				<p>
-					MailCheap publishes its customers&apos; delivery, bounce and spam rates, every day, on the{" "}
+					Clicksender publishes its customers&apos; delivery, bounce and spam rates, every day, on the{" "}
 					<Link href="/open">deliverability page</Link>.
 				</p>
 			)}

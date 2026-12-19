@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Ban, CalendarCheck, CalendarX, CreditCard } from "lucide-react";
 import { choosePlan, keepPlan, openBillingPortal } from "@/app/(account)/billing/actions";
 import ButtonSubmit from "@/components/ButtonSubmit";
+import CardOwnSesPlans from "@/components/CardOwnSesPlans";
 import CardSubscription from "@/components/CardSubscription";
 import CardUsage from "@/components/CardUsage";
 import DialogChangePlan from "@/components/DialogChangePlan";
@@ -13,7 +14,7 @@ import StateEmpty from "@/components/StateEmpty";
 import { Button } from "@/components/ui/button";
 import { getBlockedMessage, getWelcomePauseNotice, hasActiveSubscription, isBlocked } from "@/lib/account-state";
 import { requireAccount } from "@/lib/auth";
-import { isCloud } from "@/lib/config";
+import { isCloud, isOwnSesOffered } from "@/lib/config";
 import { formatDate } from "@/lib/format";
 import { getRecommendedPlanId } from "@/lib/onboarding";
 import { PLAN_REMINDER_DAYS, canCancelPlan, isPlanEnding } from "@/lib/plan-cancellation-rules";
@@ -56,6 +57,11 @@ export default async function BillingPage({ searchParams }) {
 				</div>
 				{notice && <TextNotice {...notice} className="mx-auto mb-8 max-w-xl text-center" />}
 				<ListPricing initialPlanId={initialPlanId} initialPeriod={interval} subscribers={subscribers} />
+				{isOwnSesOffered() && (
+					<div className="mx-auto mt-10 max-w-3xl">
+						<CardOwnSesPlans plans={await findPlansOnSale({ family: "own" })} />
+					</div>
+				)}
 			</div>
 		);
 	}
@@ -98,6 +104,7 @@ export default async function BillingPage({ searchParams }) {
 					{isWelcomePaused && <NoticeWelcomePaused {...getWelcomePauseNotice(usage)} className="rounded-xl px-4 py-3" />}
 					<CardUsage usage={usage} />
 				</section>
+				{!isAccountBlocked && isOwnSesOffered() && <CardOwnSesPlans plans={await findPlansOnSale({ family: "own" })} current={current.plan} />}
 			</div>
 		</>
 	);

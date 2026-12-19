@@ -18,7 +18,7 @@ import { MAX_REVIEW_QUESTIONS, SENDER_PASSED_STATUSES } from "@/lib/sender-revie
 import { toast } from "@/lib/toast";
 
 // The review of who sends a newsletter (lib/sender-review.js), for admins only: who it seems to be and why it waits, what
-// MailCheap Cloud adds about it (rows, from the server), the issues themselves (children, rendered on the server), the
+// Clicksender adds about it (rows, from the server), the issues themselves (children, rendered on the server), the
 // questions asked and answered, and the decision on one that waits, the approval that undoes a rejection, or one that
 // passed sent back to review or rejected, or approved when issues stayed held for it (hasHeldIssues).
 export default function CardSenderReviewAdmin({

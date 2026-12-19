@@ -16,7 +16,7 @@ function toSeconds(date) {
 	return Math.floor(new Date(date).getTime() / 1000);
 }
 
-function subscriptionOf(user, { status = "active", lookupKey = "mailcheap_starter_monthly", end, cancelAt = null }) {
+function subscriptionOf(user, { status = "active", lookupKey = "clicksender_starter_monthly", end, cancelAt = null }) {
 	return {
 		id: `sub_${user.accountId}`,
 		object: "subscription",
@@ -90,7 +90,7 @@ async function customer(email, { plan = "starter", interval = "month", endsIn = 
 	const user = await signIn(email);
 	const end = new Date(toSeconds(Date.now() + endsIn * DAY_MS) * 1000);
 	await activate(user, { plan, interval, currentPeriodStart: new Date(end.getTime() - 30 * DAY_MS), currentPeriodEnd: end });
-	const lookupKey = `mailcheap_${plan}_${interval === "year" ? "yearly" : "monthly"}`;
+	const lookupKey = `clicksender_${plan}_${interval === "year" ? "yearly" : "monthly"}`;
 	fake.subscriptions.set(`sub_${user.accountId}`, subscriptionOf(user, { lookupKey, end: toSeconds(end) }));
 	return user;
 }
@@ -169,7 +169,7 @@ describe("canceling a plan", () => {
 		const emails = platformEmails.slice(since.emails);
 		assert.deepEqual(
 			emails.map(({ subject }) => subject),
-			["[MailCheap] Your plan is canceled"],
+			["[Clicksender] Your plan is canceled"],
 			"no admin email"
 		);
 		assert.ok(String(emails[0].to).includes(user.email));
@@ -265,7 +265,7 @@ describe("canceling a plan", () => {
 		assert.equal((await account(user)).cancelAt, undefined);
 	});
 
-	test("a plan that never started, from when first plans waited for their first issue, or given by MailCheap has nothing to cancel here", async () => {
+	test("a plan that never started, from when first plans waited for their first issue, or given by Clicksender has nothing to cancel here", async () => {
 		const pending = await signIn("cancel-pending@example.com");
 		const until = new Date(Date.now() + 20 * DAY_MS);
 		await activate(pending, { subscriptionStatus: "trialing", pendingPlan: { since: new Date(), until }, cancelAt: until });
@@ -357,7 +357,7 @@ describe("what its owner hears", () => {
 		await m.applySubscription(await account(user), ended);
 		assert.deepEqual(
 			emailsTo(user, since).map(({ subject }) => subject),
-			["[MailCheap] Your plan is canceled", "[MailCheap] Your plan ended"],
+			["[Clicksender] Your plan is canceled", "[Clicksender] Your plan ended"],
 			"no reminder 2 days before it ends"
 		);
 	});
@@ -384,7 +384,7 @@ describe("what its owner hears", () => {
 		await m.cancellation.remindRenewals(later);
 		const renews = m.format.formatDate(user.account.currentPeriodEnd);
 		const emails = emailsTo(user, since);
-		assert.deepEqual(emails.map(({ subject }) => subject), [`[MailCheap] Your plan renews on ${renews}`]);
+		assert.deepEqual(emails.map(({ subject }) => subject), [`[Clicksender] Your plan renews on ${renews}`]);
 		assert.ok(emails[0].text.includes("$19") && emails[0].text.includes("Cancel plan"), emails[0].text);
 	});
 });

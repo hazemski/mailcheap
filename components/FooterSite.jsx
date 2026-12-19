@@ -2,16 +2,16 @@ import Link from "next/link";
 import ButtonThemeToggle from "@/components/ButtonThemeToggle";
 import LogoWordmark from "@/components/LogoWordmark";
 import { FooterCredit, FooterNote } from "@/components/SiteExtensions";
-import { isCloud } from "@/lib/config";
+import { getSiteLinks, isCloud } from "@/lib/config";
 import { currentYear } from "@/lib/format";
 import { SOURCE_URL } from "@/lib/site";
 import { siteExtensions } from "@/lib/site-extensions";
 import { cn } from "@/lib/utils";
 
-// A self-hosted server keeps the link to the source: the AGPL asks it to offer its users the code it runs. On
-// MailCheap Cloud the marketing site's columns, credit and company take its place.
+// Every footer keeps the link to the source: the AGPL asks a server to offer its users the code it runs. On
+// Clicksender the marketing site's links join it.
 export default function FooterSite() {
-	const cloudFooter = isCloud() ? siteExtensions.footer : null;
+	const cloudFooter = isCloud() ? (siteExtensions.footer ?? getCloudFooter()) : null;
 	const { tagline, columns, company } = cloudFooter ?? SELF_HOSTED_FOOTER;
 	return (
 		<footer className="border-t border-border/60">
@@ -63,7 +63,7 @@ const SELF_HOSTED_FOOTER = {
 	tagline: "Newsletters sent from your own server.",
 	columns: [
 		{
-			title: "MailCheap",
+			title: "Clicksender",
 			links: [
 				{ href: "/help", label: "Help" },
 				{ href: "/docs", label: "API and MCP" },
@@ -73,3 +73,27 @@ const SELF_HOSTED_FOOTER = {
 	],
 	company: null,
 };
+
+function getCloudFooter() {
+	const { marketing, terms, privacy } = getSiteLinks();
+	const company = [
+		marketing && { href: marketing, label: "Website", isExternal: true },
+		terms && { href: terms, label: "Terms", isExternal: true },
+		privacy && { href: privacy, label: "Privacy", isExternal: true },
+	].filter(Boolean);
+	return {
+		tagline: "Newsletters that click.",
+		columns: [
+			{
+				title: "Clicksender",
+				links: [
+					{ href: "/help", label: "Help" },
+					{ href: "/docs", label: "API and MCP" },
+					{ href: SOURCE_URL, label: "Source code", isExternal: true },
+				],
+			},
+			...(company.length > 0 ? [{ title: "Company", links: company }] : []),
+		],
+		company: null,
+	};
+}

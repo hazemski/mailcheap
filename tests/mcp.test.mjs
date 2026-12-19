@@ -102,7 +102,7 @@ describe("connecting", () => {
 		assert.equal(status, 200);
 		assert.equal(headers.get("mcp-session-id"), null, "no session to keep");
 		assert.equal(body.result.protocolVersion, "2025-06-18");
-		assert.equal(body.result.serverInfo.name, "mailcheap");
+		assert.equal(body.result.serverInfo.name, "clicksender");
 		assert.deepEqual(body.result.capabilities.tools, { listChanged: false }, "the tool list never changes mid-connection");
 		assert.match(body.result.instructions, /can't be undone/);
 		assert.equal((await mcp(owner.fullKey, "notifications/initialized")).status, 202);
@@ -215,7 +215,7 @@ describe("tools", () => {
 		for (const name of ["update_newsletter", "update_signup_form", "update_campaign_archive", "update_author"]) {
 			assert.equal(tools.get(name).annotations.openWorldHint, true, `${name} changes what the public sees`);
 		}
-		assert.equal(tools.get("update_campaign").annotations.openWorldHint, false, "a draft stays in MailCheap");
+		assert.equal(tools.get("update_campaign").annotations.openWorldHint, false, "a draft stays in Clicksender");
 		assert.equal(m.registry.ACTIONS.find(({ name }) => name === "update_campaign_archive").limitDashboard, false, "the dashboard's page editor isn't limited");
 	});
 
@@ -268,7 +268,7 @@ describe("tools", () => {
 		assert.deepEqual([stored.status, stored.source, stored.consent], ["pending", "api", undefined]);
 	});
 
-	test("create_newsletter starts with list cleanup on, always on MailCheap Cloud, off on a server when cleanup.enabled is false", async () => {
+	test("create_newsletter starts with list cleanup on, always on Clicksender, off on a server when cleanup.enabled is false", async () => {
 		const user = await customer("mcp-cleanup@example.com", "mcp-cleanup");
 		const created = await callTool(user.fullKey, "create_newsletter", { name: "From an agent", cleanup: { enabled: false } });
 		const { enabled, issues, days } = created.structuredContent.cleanup;

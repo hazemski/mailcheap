@@ -32,7 +32,7 @@ import { PLANS } from "@/lib/plans";
 import { toast } from "@/lib/toast";
 
 // freePlan: { plan, until } while the account has a free plan running. blockedBy: who blocked it, while it's blocked.
-// canTrust: MailCheap Cloud's checks of who sends and of its sends run here. isTrusted: an admin trusts its sends.
+// canTrust: Clicksender's checks of who sends and of its sends run here. isTrusted: an admin trusts its sends.
 // refundPending: a new-account refund waits for Approve or Decline (lib/new-account-refund.js).
 export default function MenuAccount({
 	accountId,
@@ -44,6 +44,7 @@ export default function MenuAccount({
 	freePlan,
 	overrides,
 	planLimits,
+	sendLimit = null,
 	canTrust = false,
 	isTrusted = false,
 	refundPending = false,
@@ -119,7 +120,7 @@ export default function MenuAccount({
 					{dialog === "approve-refund" && <FormApproveRefund accountId={accountId} email={email} onDone={() => setDialog(null)} />}
 					{dialog === "decline-refund" && <FormDeclineRefund accountId={accountId} email={email} blockedBy={blockedBy} onDone={() => setDialog(null)} />}
 					{dialog === "limits" && (
-						<FormLimits accountId={accountId} overrides={overrides} planLimits={planLimits} onDone={() => setDialog(null)} />
+						<FormLimits accountId={accountId} overrides={overrides} planLimits={planLimits} sendLimit={sendLimit} onDone={() => setDialog(null)} />
 					)}
 					{dialog === "trust" && <FormTrust accountId={accountId} email={email} onDone={() => setDialog(null)} />}
 					{dialog === "stop-trusting" && <FormStopTrusting accountId={accountId} email={email} onDone={() => setDialog(null)} />}
@@ -334,7 +335,7 @@ function FormStopTrusting({ accountId, email, onDone }) {
 	);
 }
 
-function FormLimits({ accountId, overrides, planLimits, onDone }) {
+function FormLimits({ accountId, overrides, planLimits, sendLimit, onDone }) {
 	const [state, action, isPending] = useActionState(saveLimits, null);
 
 	useEffect(() => {
@@ -352,6 +353,19 @@ function FormLimits({ accountId, overrides, planLimits, onDone }) {
 			</DialogHeader>
 			<FieldLimit label="Emails a month" name="emailsPerMonth" value={overrides.emailsPerMonth} planValue={planLimits?.emailsPerMonth} />
 			<FieldLimit label="Subscribers" name="subscribers" value={overrides.subscribers} planValue={planLimits?.subscribers} />
+			{sendLimit && (
+				<div className="flex flex-col gap-1.5">
+					<Label htmlFor="limit-emailsPerDay">Emails a day</Label>
+					<Input
+						id="limit-emailsPerDay"
+						name="emailsPerDay"
+						inputMode="numeric"
+						defaultValue={sendLimit.daily ?? ""}
+						placeholder={`${formatNumber(sendLimit.start)} (start)`}
+						className="tabular-nums"
+					/>
+				</div>
+			)}
 			{state?.error && <p className="text-sm text-destructive">{state.error}</p>}
 			<DialogFooter>
 				<DialogClose asChild>

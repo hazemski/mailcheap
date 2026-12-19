@@ -128,7 +128,7 @@ test("a mailbox provider refusing an email as spam counts against its send, unle
 	]) {
 		const servers = blocked(reason, email && { email });
 		assert.deepEqual([servers.isRefusal, servers.firsts], [false, []], reason);
-		assert.ok(servers.serverRefusal?.endsWith(reason), `MailCheap's servers, for the admins: ${reason}`);
+		assert.ok(servers.serverRefusal?.endsWith(reason), `Clicksender's servers, for the admins: ${reason}`);
 	}
 	assert.equal(blocked("550 5.7.1 Your IP is listed on a blocklist", { email: "reader@example.org" }).serverRefusal, null, "only a mailbox provider's");
 	for (const reason of ["Unauthenticated mail not allowed from this range to protected domain, nonspam senders request whitelisting", "550 5.2.2 The recipient's mailbox is full"]) {
@@ -337,7 +337,7 @@ describe("the PostShiba webhook", () => {
 	test("events the database fails on answer 500, so PostShiba retries them, and alert the admins only once it kept failing for over 5 minutes", async (t) => {
 		const { message } = await sentMessage(alice, "failover@example.org");
 		const deliver = () => post([eventFor(alice, message, "delivered")]).then(({ status }) => status);
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[MailCheap] Action needed: Webhook failing");
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Clicksender] Action needed: Webhook failing");
 		const realNow = Date.now;
 		const { error, warn } = console;
 		let offset = 0;

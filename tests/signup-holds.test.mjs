@@ -10,7 +10,7 @@ import { published } from "./stubs/qstash.mjs";
 // Welcome and confirmation emails while the review of who sends a newsletter hasn't passed it (lib/signup-holds.js):
 // people a form BotID checked or a confirmation proves signed up themselves get theirs at once, contacts added through
 // the API, MCP or by hand wait until it passes, a newsletter never reviewed is reviewed first, and a rejected one sends
-// none. These tests stand in for MailCheap Cloud's review, as tests/sender-review.test.mjs does.
+// none. These tests stand in for Clicksender's review, as tests/sender-review.test.mjs does.
 let app;
 let m;
 let admin;
@@ -116,7 +116,7 @@ const setReview = (user, review) =>
 const loadReview = async (user) => (await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).select("+senderReview").lean()).senderReview;
 const loadContact = (user, email) => m.Contact.findOne({ accountId: user.accountId, newsletterId: user.newsletterId, email }).lean();
 const countEmails = (user, kind, email) => m.Message.countDocuments({ accountId: user.accountId, kind, email });
-const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[MailCheap]"));
+const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[Clicksender]"));
 const releaseJobs = (user) => published.filter(({ url, body }) => url.endsWith("/api/jobs/release-signups") && body?.newsletterId === user.newsletterId);
 
 // The latest run of the job that sends what waited.
@@ -251,7 +251,7 @@ test("one the review holds keeps its signup emails waiting, and its owner hears 
 	assert.equal(await countEmails(user, "confirmation", "pending@example.org"), 0);
 	assert.equal((await loadReview(user)).status, "review");
 	const [toOwner] = emailsTo("held-signups@example.com", emailsBefore);
-	assert.equal(toOwner?.subject, "[MailCheap] Your newsletter is in review");
+	assert.equal(toOwner?.subject, "[Clicksender] Your newsletter is in review");
 	assert.match(toOwner.text, /contacts added by hand or through the API get theirs once it's approved\./);
 	assert.deepEqual(emailsTo("admin@example.com", emailsBefore), [], "Needs a look, not an email");
 	assert.equal((await m.Alert.findOne({ accountId: null, key: `sender-review:${user.newsletterId}` }).lean())?.title, "A newsletter waits for your review");
@@ -284,7 +284,7 @@ test("confirmation emails stop for the day at the plan's cap: past it, new signu
 	);
 	assert.equal((await loadContact(user, "pending3@example.org")).status, "pending", "they still join");
 	const [notice] = emailsTo("capped-confirmations@example.com", emailsBefore);
-	assert.equal(notice?.subject, "[MailCheap] Confirmation emails capped for today");
+	assert.equal(notice?.subject, "[Clicksender] Confirmation emails capped for today");
 	assert.match(notice.text, /Until tomorrow, new signups join without one, and signing up again then sends it\./);
 });
 

@@ -56,7 +56,7 @@ function describe({ status, name, note }, canAnswer) {
 			icon: MessageCircleQuestion,
 			title: `A few questions about ${newsletter}`,
 			text: canAnswer
-				? `To finish its review, we'd like to know a bit more. Your answers go straight to a person at MailCheap${aside}, and ${reply} once you've sent them.`
+				? `To finish its review, we'd like to know a bit more. Your answers go straight to a person at Clicksender${aside}, and ${reply} once you've sent them.`
 				: "To finish its review, we'd like to know a bit more from its owner, who answers on their overview. Its latest issue goes out as soon as it's approved.",
 		};
 	}
@@ -64,7 +64,7 @@ function describe({ status, name, note }, canAnswer) {
 		return {
 			icon: Hourglass,
 			title: "Thanks, we're reading your answers",
-			text: `A person at MailCheap${aside} reads them, and ${reply}. ${newsletter}'s latest issue goes out as soon as it's approved.`,
+			text: `A person at Clicksender${aside} reads them, and ${reply}. ${newsletter}'s latest issue goes out as soon as it's approved.`,
 		};
 	}
 	if (status === "checking") {
@@ -78,12 +78,12 @@ function describe({ status, name, note }, canAnswer) {
 		return {
 			icon: Ban,
 			title: `${newsletter} can't send for now`,
-			text: `${note ? `${note}.` : "It doesn't follow MailCheap's acceptable use policy."} Its issues stay unsent, and we're happy to talk about it in the chat.`,
+			text: `${note ? `${note}.` : "It doesn't follow Clicksender's acceptable use policy."} Its issues stay unsent, and we're happy to talk about it in the chat.`,
 		};
 	}
 	return {
 		icon: Hourglass,
 		title: `${newsletter} is in review`,
-		text: `${WHY} A person at MailCheap${aside} takes a look, and ${reply}.`,
+		text: `${WHY} A person at Clicksender${aside} takes a look, and ${reply}.`,
 	};
 }

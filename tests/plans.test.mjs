@@ -9,8 +9,11 @@ import {
 	isPaidStatus,
 } from "../lib/account-state.js";
 import {
+	NO_PLAN_IMAGE_STORAGE_MB,
 	PLANS,
+	formatStorage,
 	getAccountLimits,
+	getImageStorageLimit,
 	getAccountPlan,
 	getLookupKey,
 	getPlan,
@@ -25,7 +28,7 @@ import {
 	scaleSignupLimit,
 } from "../lib/plans.js";
 
-// Plans and the paywall are MailCheap Cloud's; the last test is a self-hosted server.
+// Plans and the paywall are Clicksender's; the last test is a self-hosted server.
 process.env.MAILCHEAP_CLOUD = "true";
 
 function selfHosted(run) {
@@ -54,22 +57,34 @@ test("the six plans match the spec: prices, emails a month and subscribers, year
 });
 
 test("Stripe lookup keys name the plan and the interval, both ways", () => {
-	assert.equal(getLookupKey("growth", "month"), "mailcheap_growth_monthly");
-	assert.equal(getLookupKey("scale", "year"), "mailcheap_scale_yearly");
-	assert.equal(getLookupKey("max", "month"), "mailcheap_max_monthly");
-	assert.deepEqual(parseLookupKey("mailcheap_max_yearly"), { plan: "max", interval: "year" });
-	assert.equal(getLookupKey("ultra", "year"), "mailcheap_ultra_yearly");
-	assert.deepEqual(parseLookupKey("mailcheap_ultra_monthly"), { plan: "ultra", interval: "month" });
+	assert.equal(getLookupKey("growth", "month"), "clicksender_growth_monthly");
+	assert.equal(getLookupKey("scale", "year"), "clicksender_scale_yearly");
+	assert.equal(getLookupKey("max", "month"), "clicksender_max_monthly");
+	assert.deepEqual(parseLookupKey("clicksender_max_yearly"), { plan: "max", interval: "year" });
+	assert.equal(getLookupKey("ultra", "year"), "clicksender_ultra_yearly");
+	assert.deepEqual(parseLookupKey("clicksender_ultra_monthly"), { plan: "ultra", interval: "month" });
 	for (const plan of PLANS) {
 		for (const interval of ["month", "year"]) {
 			assert.deepEqual(parseLookupKey(getLookupKey(plan.id, interval)), { plan: plan.id, interval });
 		}
 	}
-	for (const key of [null, "", "growth_monthly", "mailcheap_enterprise_monthly", "mailcheap_pro_weekly", "mailcheap_pro_monthly_v2"]) {
+	for (const key of [null, "", "growth_monthly", "mailcheap_enterprise_monthly", "clicksender_pro_weekly", "clicksender_pro_monthly_v2"]) {
 		assert.equal(parseLookupKey(key), null, String(key));
 	}
 	assert.equal(readInterval("year"), "year");
 	assert.equal(readInterval("decade"), "month");
+});
+
+test("images: each plan's room, less without an active plan, an admin's number first", () => {
+	const MB = 1024 * 1024;
+	assert.equal(getImageStorageLimit({ plan: "starter" }, { isActive: true }), 1024 * MB);
+	assert.equal(getImageStorageLimit({ plan: "ultra" }, { isActive: true }), 51_200 * MB);
+	assert.equal(getImageStorageLimit({ plan: "ultra" }, { isActive: false }), NO_PLAN_IMAGE_STORAGE_MB * MB, "a plan that ended");
+	assert.equal(getImageStorageLimit({}, { isActive: false }), NO_PLAN_IMAGE_STORAGE_MB * MB);
+	assert.equal(getImageStorageLimit({ plan: "starter", limitOverrides: { imageStorageMb: 3 } }, { isActive: true }), 3 * MB);
+	assert.ok(PLANS.every(({ imageStorageMb }, index) => index === 0 || imageStorageMb > PLANS[index - 1].imageStorageMb), "bigger plans have more");
+	assert.equal(formatStorage(NO_PLAN_IMAGE_STORAGE_MB * MB), "100 MB");
+	assert.equal(formatStorage(25_600 * MB), "25 GB");
 });
 
 test("an admin's numbers replace the plan's", () => {
@@ -198,10 +213,11 @@ test("self-hosted, without MAILCHEAP_CLOUD: no paywall, no plan limits, every ac
 		assert.equal(blocked.code, ERROR_CODES.accountBlocked, "the blocks stay");
 		assert.equal(blocked.message, "This account is blocked. An admin can unblock it on the admin page.");
 		assert.equal(getAccountLimits({ plan: "starter", limitOverrides: { emailsPerMonth: 1 } }), null);
+		assert.equal(getImageStorageLimit({}, { isActive: false }), null, "no cap on images");
 		const huge = { account: {}, emailsSent: 50_000_000, queued: 1_000_000, recipients: 2_000_000, activeContacts: 3_000_000 };
 		assert.equal(getPlanLimitProblem(huge), null);
 	});
-	assert.equal(getAccountSendProblem({}).code, ERROR_CODES.subscriptionRequired, "back on MailCheap Cloud");
+	assert.equal(getAccountSendProblem({}).code, ERROR_CODES.subscriptionRequired, "back on Clicksender");
 });
 
 test("the smallest plan that fits a list, honouring an admin's subscriber override and when nothing covers it", () => {

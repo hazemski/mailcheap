@@ -51,7 +51,7 @@ export default function WebsitePage() {
 				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}
 				<LinkApp href="/newsletters/design">Design page</LinkApp>. Readers get its light or dark colors, the ones their device uses,
 				and switch between System, Light and Dark at the bottom of every page, unless you give everyone one mode with the
-				theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with MailCheap link."}{" "}
+				theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with Clicksender link."}{" "}
 				<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
 			</p>
 
@@ -74,7 +74,7 @@ export default function WebsitePage() {
 					</p>
 					<ol>
 						<li>
-							<strong>Points to MailCheap</strong>: a CNAME record that sends your subdomain&apos;s visitors to MailCheap.
+							<strong>Points to Clicksender</strong>: a CNAME record that sends your subdomain&apos;s visitors to Clicksender.
 						</li>
 						<li>
 							<strong>Proves it&apos;s yours</strong>: a TXT record only your account gets, so nobody else can claim your subdomain, even
@@ -82,7 +82,7 @@ export default function WebsitePage() {
 						</li>
 						{isCloud() && (
 							<li>
-								<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where MailCheap runs. It asks for
+								<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where Clicksender runs. It asks for
 								one more TXT record.
 							</li>
 						)}
@@ -102,7 +102,7 @@ export default function WebsitePage() {
 					<p>
 						Keep the CNAME record: without it, your website and the links in your emails stop working, and the card says so. A newsletter
 						has one domain at a time. Removing it puts your website and the links in your next emails back where they were. Links in
-						emails you already sent keep working as long as the subdomain points at MailCheap.
+						emails you already sent keep working as long as the subdomain points at Clicksender.
 					</p>
 				</>
 			)}
@@ -123,7 +123,7 @@ export default function WebsitePage() {
 			<p>
 				The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
 				its preview text and its first picture. In the send step&apos;s On your website card, pick another of its pictures, upload
-				one, or use the card MailCheap draws with the title, and give the page a title and a description of its own: a subject
+				one, or use the card Clicksender draws with the title, and give the page a title and a description of its own: a subject
 				written for the inbox can have a title written for the web. Left empty, they stay the subject and the preview text. When
 				several issues start with the same picture, like a banner, their cards on your website show the drawn card instead, unless
 				you pick that picture for them.
@@ -245,7 +245,7 @@ export default function WebsitePage() {
 				caption="Signup texts in your readers' language"
 			/>
 			<p>
-				An empty field keeps MailCheap&apos;s text, which it shows in grey. The confirmation and welcome emails are yours to write
+				An empty field keeps Clicksender&apos;s text, which it shows in grey. The confirmation and welcome emails are yours to write
 				too, in <LinkApp href="/newsletters/signups">Confirm signups</LinkApp> and{" "}
 				<LinkApp href="/newsletters/welcome">Welcome email</LinkApp>. AI assistants and the API set the texts with update_newsletter.
 			</p>
@@ -267,7 +267,7 @@ export default function WebsitePage() {
 			<ul>
 				<li>
 					<strong>AI agent</strong>: a prompt for the AI agent that builds your site, like Cursor, Claude Code, Codex or Lovable. It
-					tells your agent what MailCheap is and gives it the script and the HTML form, with when each fits, so it picks the one
+					tells your agent what Clicksender is and gives it the script and the HTML form, with when each fits, so it picks the one
 					that fits your site and adds the form there. Once it&apos;s done, it reminds you of what&apos;s left: turning the form on,
 					if it&apos;s off, and listing your site under Your sites.
 				</li>

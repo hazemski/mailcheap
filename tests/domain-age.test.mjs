@@ -14,5 +14,5 @@ test("a registration lookup says who asks: rdap.org refuses one without a User-A
 		requests.map(({ url }) => url),
 		["https://rdap.org/domain/acme.example"]
 	);
-	assert.match(requests[0].headers.get("user-agent") ?? "", /^MailCheap \(\+https?:\/\/[^)]+\)$/);
+	assert.match(requests[0].headers.get("user-agent") ?? "", /^Clicksender \(\+https?:\/\/[^)]+\)$/);
 });

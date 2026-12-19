@@ -289,7 +289,7 @@ describe("what the content check decides", () => {
 		assert.notEqual(hashReviewInput(inMarkup), hashReviewInput({ ...inMarkup, hasTagInMarkup: undefined }));
 	});
 
-	test("an issue is read as it goes out, once MailCheap has made its email and its page of it, never as it's stored", () => {
+	test("an issue is read as it goes out, once Clicksender has made its email and its page of it, never as it's stored", () => {
 		const read = (campaign) => getReviewInput({ campaign: { subject: "Notes", previewText: "", ...campaign }, newsletter: { name: "Field notes" } });
 		// Laying out Markdown writes styles into what looks like its tags, which ends the attribute these words wait in.
 		const styled = read({ format: "markdown", markdown: `Hello\n\n<div data-x="<p>Shown once styled <a href='https://styled.example.net/x'>go</a>">there</div>` });
@@ -307,7 +307,7 @@ describe("what the content check decides", () => {
 		// A whole HTML email's own copy of the subject is in before it's read.
 		const subject = read({ format: "html", subject: "x href=https://subject.example.net", html: "<a title=a{{subject}}>Open</a>" });
 		assert.deepEqual(subject.links, ["subject.example.net"]);
-		// Where MailCheap's footer would end a comment or an attribute, what's hidden there would show: it waits for a person.
+		// Where Clicksender's footer would end a comment or an attribute, what's hidden there would show: it waits for a person.
 		const odd = read({ format: "html", html: `<div data-x="<body>Shown once the footer is in">Hello</div>` });
 		assert.equal(odd.hasOddMarkup, true);
 		assert.notEqual(hashReviewInput(odd), hashReviewInput({ ...odd, hasOddMarkup: undefined }));
@@ -627,11 +627,11 @@ describe("the content check before a send", () => {
 		);
 		assert.equal(
 			held[0].body,
-			"A person at MailCheap (it's just Ada) checks “Issue” before it goes out. We typically reply within 24 hours, and you'll get an email as soon as it's done."
+			"A person at Clicksender (it's just Ada) checks “Issue” before it goes out. We typically reply within 24 hours, and you'll get an email as soon as it's done."
 		);
 		assert.ok(!JSON.stringify(held).includes("fake bank"), "the notification never says why");
 		const [heldEmail] = emailsTo("review-held@example.com", emailsBefore);
-		assert.equal(heldEmail?.subject, "[MailCheap] Issue under review", "by email too");
+		assert.equal(heldEmail?.subject, "[Clicksender] Issue under review", "by email too");
 		assert.ok(!heldEmail.text.includes("fake bank"), "the email never says why");
 		await as(user, () => m.notifications.markNotificationsRead(listed.map(({ id: shown }) => shown)));
 
@@ -649,7 +649,7 @@ describe("the content check before a send", () => {
 		);
 		assert.deepEqual(
 			emailsTo("review-held@example.com", emailsBefore).map(({ subject }) => subject),
-			["[MailCheap] Issue under review", "[MailCheap] Issue approved"],
+			["[Clicksender] Issue under review", "[Clicksender] Issue approved"],
 			"its owner gets the decision by email"
 		);
 	});
@@ -689,7 +689,7 @@ describe("the content check before a send", () => {
 		assert.equal(campaign.pauseReason, "This issue can't be sent: Phishing isn't allowed");
 		assert.equal(campaign.review.decision, "rejected");
 		const toOwner = emailsTo("review-rejected@example.com", emailsBefore);
-		assert.ok(toOwner.some(({ subject, text }) => subject === "[MailCheap] An issue can't be sent" && text.includes("Phishing isn't allowed.\n")));
+		assert.ok(toOwner.some(({ subject, text }) => subject === "[Clicksender] An issue can't be sent" && text.includes("Phishing isn't allowed.\n")));
 		assert.equal((await m.Account.findById(user.accountId).lean()).pauseReason, "Phishing isn't allowed");
 		assert.equal((await m.Account.findById(user.accountId).lean()).status, "paused");
 	});
@@ -717,7 +717,7 @@ describe("the content check before a send", () => {
 
 		const refused = await sendWith("revoked", "review-revoked@example.com");
 		const [email, ...others] = aboutTheCheck();
-		assert.equal(email?.subject, "[MailCheap] Action needed: OpenAI refuses the content check");
+		assert.equal(email?.subject, "[Clicksender] Action needed: OpenAI refuses the content check");
 		assert.deepEqual(others, []);
 		assert.ok(email.text.includes(`OpenAI /moderations answered 401 (invalid_api_key). OpenAI /responses answered 401 (invalid_api_key). ${refused}`));
 		assert.ok(email.text.includes("check OPENAI_MODERATION_API_KEY"));
@@ -791,7 +791,7 @@ describe("the content check before a send", () => {
 			assert.deepEqual(toAdmins(), [], "a burst counts once, and twice in 24 hours is still a one-off");
 			offset += 20 * 3_600_000;
 			await fail("Later 2");
-			assert.deepEqual(toAdmins(), ["[MailCheap] Action needed: Content check keeps failing"]);
+			assert.deepEqual(toAdmins(), ["[Clicksender] Action needed: Content check keeps failing"]);
 		} finally {
 			Date.now = realNow;
 		}
@@ -847,7 +847,7 @@ describe("the content check before a send", () => {
 		assert.ok(!(await m.Alert.exists({ accountId: null, key: `content-review:${fresh}` })), "no separate issue-held alert");
 		assert.deepEqual(
 			emailsTo("review-budget@example.com", emailsBefore).map(({ subject }) => subject),
-			["[MailCheap] Issue under review", "[MailCheap] Issue under review"],
+			["[Clicksender] Issue under review", "[Clicksender] Issue under review"],
 			"the owner hears each one waits, never why"
 		);
 
@@ -994,9 +994,9 @@ describe("tips before a send or a schedule", () => {
 		assert.equal((await load(user, id)).pauseCode, "content_review");
 		assert.equal(await countMessages(user, id), 0);
 		assert.equal((await reviewAlert(`content-review:${id}`, emailsBefore)).count, 1);
-		assert.ok(!emailsTo("admin@example.com", emailsBefore).some(({ subject }) => subject === "[MailCheap] Draft would be held"), "one alert for one send");
+		assert.ok(!emailsTo("admin@example.com", emailsBefore).some(({ subject }) => subject === "[Clicksender] Draft would be held"), "one alert for one send");
 		const toOwner = emailsTo("tips-held@example.com", emailsBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Issue under review"], "its owner hears it waits");
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Issue under review"], "its owner hears it waits");
 		assert.ok(!/fake bank|phishing/i.test(toOwner[0].text), "never why");
 	});
 
@@ -1202,7 +1202,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 		assert.ok(
 			toOwner.some(
 				({ subject, text }) =>
-					subject === "[MailCheap] Your welcome email can't be sent" &&
+					subject === "[Clicksender] Your welcome email can't be sent" &&
 					text.includes("Phishing isn't allowed. New subscribers get no welcome email until you change it.")
 			)
 		);
@@ -1256,7 +1256,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 
 		const CleanupPage = (await import("../app/(app)/newsletters/cleanup/page.js")).default;
 		const page = renderToStaticMarkup(await as(user, () => CleanupPage()));
-		assert.ok(page.includes("In review: a person at MailCheap checks this email before it goes out"), "its page says so");
+		assert.ok(page.includes("In review: a person at Clicksender checks this email before it goes out"), "its page says so");
 		assert.ok(page.includes('name="lastChanceSubject"') && page.includes("Still there?"), "with the email to change it");
 		assert.ok(!page.includes(REASON), "never why");
 

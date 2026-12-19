@@ -130,17 +130,17 @@ describe("who gets which colors", () => {
 	});
 });
 
-describe("made with MailCheap", () => {
+describe("made with Clicksender", () => {
 	const renderFooter = () =>
 		renderToStaticMarkup(createElement(m.FooterArchive, { newsletter: { name: "Notes", slug: "notes", theme: { preset: "mailcheap" } }, indexHref: "/" }));
 
-	test("every page of a newsletter's website on MailCheap Cloud links to it, its visits counted as the newsletter's", async () => {
+	test("every page of a newsletter's website on Clicksender links to it, its visits counted as the newsletter's", async () => {
 		const footer = await withEnv({ MAILCHEAP_CLOUD: "true", APP_URL: "https://mailcheap.example.com" }, renderFooter);
 		assert.match(
 			footer,
 			/<a href="https:\/\/mailcheap\.example\.com\/\?utm_source=notes&amp;utm_medium=website&amp;utm_campaign=made-with" target="_blank" rel="noopener"/
 		);
-		assert.match(footer, /<span>Made with <span[^>]*>MailCheap<\/span><\/span>/);
+		assert.match(footer, /<span>Made with <span[^>]*>Clicksender<\/span><\/span>/);
 	});
 
 	test("a self-hosted server's websites don't have it", async () => {

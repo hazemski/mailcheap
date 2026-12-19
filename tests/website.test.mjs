@@ -31,7 +31,7 @@ async function customer(email) {
 }
 
 async function createNewsletter(user, body) {
-	// Own address in the body: the open-source tree has no server default (MailCheap Cloud's is private).
+	// Own address in the body: the open-source tree has no server default (Clicksender's is private).
 	const response = await callApi("POST", "/api/v1/newsletters", {
 		key: user.key,
 		body: { postalAddress: "1 Main St, Paris", ...body },
@@ -475,7 +475,7 @@ describe("custom code", () => {
 });
 
 // What readers read as they sign up, in the owner's words and language (lib/reader-texts.js): on the website and on
-// every signup form, MailCheap's where the owner wrote none.
+// every signup form, Clicksender's where the owner wrote none.
 describe("signup texts", () => {
 	const SPANISH = {
 		subscribe: "Suscribirme",
@@ -496,7 +496,7 @@ describe("signup texts", () => {
 		assert.deepEqual(getReaderTexts({ subscribe: "  ", join: " Únete " }), { ...READER_TEXT_DEFAULTS, join: "Únete" });
 	});
 
-	test("the Website page, the REST API and MCP save them, each left out kept and each cleared back to MailCheap's", async () => {
+	test("the Website page, the REST API and MCP save them, each left out kept and each cleared back to Clicksender's", async () => {
 		const user = await customer("website-texts@example.com");
 		const created = await createNewsletter(user, { name: "Notas de campo", texts: { subscribe: "Suscribirme" } });
 		assert.deepEqual(created.texts, { ...NONE, subscribe: "Suscribirme" });
@@ -505,7 +505,7 @@ describe("signup texts", () => {
 		const patched = await patch({ join: SPANISH.join, free: SPANISH.free });
 		assert.equal(patched.status, 200, JSON.stringify(patched.body));
 		assert.deepEqual(patched.body.texts, { ...NONE, subscribe: "Suscribirme", join: SPANISH.join, free: SPANISH.free }, "the texts a change leaves out stay");
-		assert.deepEqual((await patch({ free: null, join: "" })).body.texts, { ...NONE, subscribe: "Suscribirme" }, "null and empty go back to MailCheap's");
+		assert.deepEqual((await patch({ free: null, join: "" })).body.texts, { ...NONE, subscribe: "Suscribirme" }, "null and empty go back to Clicksender's");
 		const tooLong = await patch({ subscribe: "x".repeat(READER_TEXT_LIMITS.subscribe + 1) });
 		assert.equal(tooLong.status, 400);
 		assert.equal(tooLong.body.error.code, "validation_failed");
@@ -523,7 +523,7 @@ describe("signup texts", () => {
 		const editor = await renderEditor(user);
 		assert.match(editor, /Before they confirm/);
 		assert.match(editor, /name="texts\.subscribe"[^>]*value="Suscribirme"|value="Suscribirme"[^>]*name="texts\.subscribe"/);
-		assert.match(editor, /placeholder="Join \{readers\} readers"/, "MailCheap's text is the placeholder");
+		assert.match(editor, /placeholder="Join \{readers\} readers"/, "Clicksender's text is the placeholder");
 
 		const other = await as(user, () => m.newsletters.saveNewsletter(null, form({ id: created.id, section: "general", name: "Notas", slug: created.slug })));
 		assert.equal(other.ok, true, JSON.stringify(other));
@@ -538,7 +538,7 @@ describe("signup texts", () => {
 
 		const pitch = (await findInLayout(newsletter.slug, m.ProviderSubscribe)).newsletter;
 		assert.deepEqual(pitch.texts, SPANISH, "every page's subscribe button and popup");
-		assert.equal(pitch.hasPendingHint, false, "MailCheap's English line goes with its own text only");
+		assert.equal(pitch.hasPendingHint, false, "Clicksender's English line goes with its own text only");
 		const html = renderToStaticMarkup(createElement(m.PitchSubscribe, { newsletter: pitch, readers: 1234 }));
 		for (const text of ["Únete a 1,234 lectores", "Suscribirme", SPANISH.free]) assert.ok(html.includes(text), text);
 		const small = renderToStaticMarkup(createElement(m.PitchSubscribe, { newsletter: pitch, readers: 12 }));

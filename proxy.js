@@ -10,7 +10,6 @@ const NOT_FOUND_PATH = "/_not-on-this-server";
 // Vercel BotID's script and its calls (lib/bot-check.js), which next.config rewrites to Vercel. They pass on every host and
 // without a session, or every form it checks would look sent by a bot.
 const BOTID_PATH_PREFIX = "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/";
-
 // Reachable without a session: recipients, mail providers, AWS, Stripe, QStash, Vercel Cron, API-key
 // and OAuth clients (REST and MCP, OAuth discovery), OpenAI's domain check, the docs, the help center, their
 // search index and uptime checks. The consent page checks the session itself, so a signed-out visitor goes to sign-in with
@@ -104,7 +103,7 @@ export async function proxy(request) {
 
 	// Only whether a session cookie is there: pages, actions and routes check the session itself.
 	const hasSession = Boolean(getSessionCookie(request));
-	// MailCheap Cloud's marketing site (site extensions): its landing page shows at / to signed-out visitors, rendered
+	// Clicksender's marketing site (site extensions): its landing page shows at / to signed-out visitors, rendered
 	// at landingPath, which never shows in the address bar. A self-hosted server has none of its pages.
 	const { landingPath, publicPages, isPublicPath } = siteExtensions;
 	if (isCloud()) {

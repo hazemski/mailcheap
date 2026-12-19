@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import TableContacts from "../components/TableContacts.jsx";
 import { TooltipProvider } from "../components/ui/tooltip.jsx";
 
-// The list's Opens and Clicks: MailCheap's counts on every row, 0 once it sent someone an email, nothing before; an
+// The list's Opens and Clicks: Clicksender's counts on every row, 0 once it sent someone an email, nothing before; an
 // import's rates from the previous platform stay on the contact's page.
 function renderEngagement(contact) {
 	const html = renderToStaticMarkup(

@@ -3,9 +3,9 @@ import { describe, test } from "node:test";
 import { getSubdomainService } from "../lib/free-subdomains.js";
 import { hasInsult, isSenderNameRefused, isSlugRefused, passesForBrand } from "../lib/name-rules.js";
 
-// What MailCheap Cloud refuses before anything reaches the email provider: insults in a newsletter's name or slug, a
+// What Clicksender refuses before anything reaches the email provider: insults in a newsletter's name or slug, a
 // slug that passes for a brand's support team, and a domain from a free subdomain service.
-describe("names MailCheap Cloud refuses", () => {
+describe("names Clicksender refuses", () => {
 	test("insults, whatever the case, accents or script, inside joined words too", () => {
 		for (const text of ["Huilo news", "mocha-govno", "mochagovno", "Enculé", "Хуйло", "Говно дня", "FUCK this", "pizdec"]) {
 			assert.equal(hasInsult(text), true, text);

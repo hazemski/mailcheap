@@ -119,7 +119,7 @@ test("each place words its level: a campaign, a first send's slice, the last 7 d
 		level: "pause",
 		metric: "refusal",
 		reason:
-			"Refusal rate of 2.50% on this campaign (limit 2.00%). Inboxes like Gmail refuse emails they read as unsolicited: check that these contacts asked for your emails before you resume: at 5.00% with 25 refusals, a person at MailCheap takes a look before the rest goes out.",
+			"Refusal rate of 2.50% on this campaign (limit 2.00%). Inboxes like Gmail refuse emails they read as unsolicited: check that these contacts asked for your emails before you resume: at 5.00% with 25 refusals, a person at Clicksender takes a look before the rest goes out.",
 	});
 	assert.deepEqual(
 		getCampaignRateProblem({ sent: 400, refused: 30 }),

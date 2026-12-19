@@ -206,7 +206,7 @@ export default function AutomationsPage() {
 
 			<h2 id="safety">Keeping it healthy</h2>
 			<p>
-				MailCheap watches each automation&apos;s bounces and complaints as it sends, with the same{" "}
+				Clicksender watches each automation&apos;s bounces and complaints as it sends, with the same{" "}
 				<Link href={getHelpHref("deliverability")}>rates</Link> as your issues. If they climb, it turns the automation off and you
 				get an email saying why, so one automation never holds up your issues. Its emails also go out at a steady pace: when many
 				people reach the same email at once, they get it over a few minutes rather than all together.
@@ -223,7 +223,7 @@ export default function AutomationsPage() {
 			<p>
 				If the new contacts so far bounce or complain too much, the automation turns itself off and you get an email saying
 				why. Take out the contacts you can&apos;t vouch for, then turn it back on: the next step goes, checked the same way. While{" "}
-				{isCloud() ? "a person at MailCheap takes" : "an admin of this server takes"} a look at your account&apos;s sending, your
+				{isCloud() ? "a person at Clicksender takes" : "an admin of this server takes"} a look at your account&apos;s sending, your
 				automations wait with your issues, except for people who just signed up on your forms, who get theirs like a welcome email.
 			</p>
 

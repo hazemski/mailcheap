@@ -737,7 +737,7 @@ describe("newsletters and images", () => {
 		assert.equal(fourth, "An account has up to 3 newsletters");
 	});
 
-	test("a new newsletter starts with list cleanup on and the default numbers, always on MailCheap Cloud, off on a server when it says false", async () => {
+	test("a new newsletter starts with list cleanup on and the default numbers, always on Clicksender, off on a server when it says false", async () => {
 		const user = await customer("cleanup-new@example.com");
 		const totals = { waiting: 0, kept: 0, dormant: 0, noMailServer: 0, spamDomain: 0 };
 		const created = await api(user.key, "POST", "/newsletters", { name: "Cleaned up", cleanup: { enabled: false } });
@@ -749,7 +749,7 @@ describe("newsletters and images", () => {
 		);
 		assert.equal(declined.status, 201);
 		assert.deepEqual(declined.body.cleanup, { enabled: false, issues: 6, days: 180, ...totals });
-		assert.equal((await api(user.key, "GET", `/newsletters/${declined.body.id}`)).body.cleanup.enabled, true, "on once it's on MailCheap Cloud");
+		assert.equal((await api(user.key, "GET", `/newsletters/${declined.body.id}`)).body.cleanup.enabled, true, "on once it's on Clicksender");
 	});
 
 	test("saved newsletters keep list cleanup off on a server through reads and saves that leave it out", async () => {
@@ -772,7 +772,7 @@ describe("newsletters and images", () => {
 			}
 		});
 		const saved = await api(user.key, "PATCH", "/newsletters/no-cleanup-field", { cleanup: { enabled: false, days: 120 } });
-		assert.deepEqual([saved.body.cleanup.enabled, saved.body.cleanup.days], [true, 120], "MailCheap Cloud keeps it on, with its numbers");
+		assert.deepEqual([saved.body.cleanup.enabled, saved.body.cleanup.days], [true, 120], "Clicksender keeps it on, with its numbers");
 	});
 
 	test("a confirmation email saved as the settings form filled it in stays the built-in one, which follows later changes", async () => {

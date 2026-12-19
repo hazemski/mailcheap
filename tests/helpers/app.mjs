@@ -125,7 +125,7 @@ export function answerTelegram(answer) {
 	telegramAnswer = answer;
 }
 
-// MailCheap Cloud by default; a self-hosted server with { MAILCHEAP_CLOUD: "" }.
+// Clicksender by default; a self-hosted server with { MAILCHEAP_CLOUD: "" }.
 export async function startTestApp(env = {}) {
 	const mongo = await startMongo();
 	Object.assign(process.env, {
@@ -136,6 +136,8 @@ export async function startTestApp(env = {}) {
 		SUPPRESSION_HASH_KEY: "test-suppression-hash-key-0123456789abcdef",
 		APP_URL: "http://localhost:3000",
 		RESEND_API_KEY: "re_test",
+		EMAIL_FROM: "Clicksender <hello@r.example.com>",
+		SUPPORT_EMAIL: "support@example.com",
 		SENDING_ENABLED: "true",
 		QSTASH_TOKEN: "qstash-test",
 		SEND_RATE_PER_SECOND: "14",

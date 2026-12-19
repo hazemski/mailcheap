@@ -3,16 +3,18 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS } from "@/lib/config";
+import { LIMITS, SEND_LIMIT, getSendLimitStart, getSupportEmail, isCloud } from "@/lib/config";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { PLAN_REMINDER_DAYS } from "@/lib/plan-cancellation-rules";
-import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
+import { NO_PLAN_IMAGE_STORAGE_MB, PLANS, YEARLY_MONTHS, formatStorage } from "@/lib/plans";
 import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
 
 export const metadata = getHelpPageMetadata("plans");
 
 export default function PlansPage() {
+	const sendLimitStart = isCloud() ? getSendLimitStart() : null;
+	const supportEmail = getSupportEmail();
 	const largest = PLANS.at(-1);
 
 	return (
@@ -28,20 +30,25 @@ export default function PlansPage() {
 						<th>Plan</th>
 						<th>Emails a month</th>
 						<th>Subscribers</th>
+						<th>Pictures</th>
 						<th>Monthly</th>
 					</tr>
 				</thead>
 				<tbody>
-					{PLANS.map(({ id, name, emailsPerMonth, subscribers, monthlyPrice }) => (
+					{PLANS.map(({ id, name, emailsPerMonth, subscribers, imageStorageMb, monthlyPrice }) => (
 						<tr key={id}>
 							<td>{name}</td>
 							<td>{formatNumber(emailsPerMonth)}</td>
 							<td>{formatNumber(subscribers)}</td>
+							<td>{formatStorage(imageStorageMb * 1024 * 1024)}</td>
 							<td>{formatUsd(monthlyPrice)}</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
+			<p>
+				Without a plan, you can keep {formatStorage(NO_PLAN_IMAGE_STORAGE_MB * 1024 * 1024)} of pictures.
+			</p>
 			<p>
 				Sending more than {formatNumber(largest.emailsPerMonth)} emails a month? Chat with us for a price.
 			</p>
@@ -54,17 +61,17 @@ export default function PlansPage() {
 				you&apos;ve used.
 			</p>
 			<p>
-				Before your first issues, MailCheap looks at who sends your newsletter, and may ask you a few questions on your{" "}
+				Before your first issues, Clicksender looks at who sends your newsletter, and may ask you a few questions on your{" "}
 				<LinkApp href="/">overview</LinkApp>.{" "}
 				<Link href={getHelpHref("sending", "newsletter-review")}>Your newsletter&apos;s review</Link> If we can&apos;t take your
 				newsletter on board, or your account is blocked, while it&apos;s new, before your second issue goes out and before your plan
-				renews, a person at MailCheap reviews it: they may cancel your plan and refund your payment in full, back on your card within
+				renews, a person at Clicksender reviews it: they may cancel your plan and refund your payment in full, back on your card within
 				5 to 10 business days. Chat with us anytime meanwhile. Later, a block pauses your plan&apos;s billing instead, as below.
 			</p>
 
 			<h2 id="emails">What counts as an email</h2>
 			<p>
-				Every email MailCheap sends for you: issues, <Link href={getHelpHref("automations")}>automation</Link> emails, last-chance
+				Every email Clicksender sends for you: issues, <Link href={getHelpHref("automations")}>automation</Link> emails, last-chance
 				emails, test emails, and welcome and confirmation emails. An issue
 				sent to 1,000 subscribers is 1,000 emails. The count starts over every month, on the day your plan started. The{" "}
 				<LinkApp href="/billing">billing page</LinkApp> and the <LinkApp href="/">overview</LinkApp> show how many you&apos;ve used.
@@ -89,6 +96,28 @@ export default function PlansPage() {
 				<li>Automation emails wait, and go out as soon as you upgrade or your next month starts: nobody misses one.</li>
 				<li>With more active contacts than your plan allows, sending waits until you upgrade.</li>
 			</ul>
+
+			{sendLimitStart !== null && (
+				<>
+					<h2 id="daily-limit">Daily sending limit</h2>
+					<p>
+						A new account sends up to {formatNumber(sendLimitStart)} campaign emails in 24 hours, one issue or several. It protects your
+						domain&apos;s reputation, and everyone&apos;s, while you start. {SEND_LIMIT.checkAfterHours} hours after a send that used at
+						least half of it, Clicksender looks at its bounces and complaints: if they&apos;re low, your limit doubles, to{" "}
+						{formatNumber(sendLimitStart * SEND_LIMIT.growth)}, then {formatNumber(sendLimitStart * SEND_LIMIT.growth ** 2)} and so on,
+						up to your plan&apos;s emails for the month. A send that needs more than what&apos;s left today isn&apos;t sent: send it to
+						fewer contacts, or wait for the emails of the last 24 hours to make room. Welcome, confirmation, automation and test emails
+						don&apos;t count.
+						{supportEmail && (
+							<>
+								{" "}
+								Moving a list that already gets your emails? Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> for a higher
+								limit.
+							</>
+						)}
+					</p>
+				</>
+			)}
 
 			<h2 id="signup-limits">Signup limits</h2>
 			<p>

@@ -21,7 +21,7 @@ const S3 = {
 	IMAGES_CDN_URL: "https://cdn.example.com",
 	IMAGES_CLOUDFRONT_DISTRIBUTION_ID: "E2TESTDISTRIBUTION",
 };
-const DELETION_SUBJECT = /^(\d{6}) is your code to delete your MailCheap account$/;
+const DELETION_SUBJECT = /^(\d{6}) is your code to delete your Clicksender account$/;
 const BLOCKED = { error: "Your account can't be deleted yet. This page says what to do first." };
 const WRONG_CODE = { error: "This code is wrong or expired" };
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -462,7 +462,7 @@ describe("the purge", () => {
 		const postponed = await m.Alert.findOne({ accountId: null, key: `purge-postponed:${user.accountId}` }).lean();
 		assert.ok(postponed, "the admins see it on the admin page");
 		assert.equal(postponed.occurrences.at(-1).emailed, false, "a postponed purge stays off email");
-		assert.ok(!platformEmails.some(({ to, subject }) => to.includes("admin@example.com") && subject === "[MailCheap] Action needed: Account purge postponed"));
+		assert.ok(!platformEmails.some(({ to, subject }) => to.includes("admin@example.com") && subject === "[Clicksender] Action needed: Account purge postponed"));
 
 		refusedDeletes.clear();
 		assert.deepEqual(await runPurgeJob(retry.body), { purged: true });

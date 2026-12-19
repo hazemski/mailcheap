@@ -26,7 +26,7 @@ export default function BannerUsage({ usage, isWelcomePaused = false }) {
 
 function getMessage(usage, isWelcomePaused) {
 	const { emailsSent, emailsLimit, subscribers, subscribersLimit } = usage;
-	if (emailsLimit === null) return null;
+	if (subscribersLimit === null) return null;
 	if (isWelcomePaused) {
 		const { title, detail } = getWelcomePauseNotice(usage);
 		return (
@@ -38,6 +38,7 @@ function getMessage(usage, isWelcomePaused) {
 	if (subscribers > subscribersLimit) {
 		return `You have ${formatNumber(subscribers)} subscribers and your plan allows ${formatNumber(subscribersLimit)}. Campaigns can't go out until you upgrade.`;
 	}
+	if (emailsLimit === null) return null;
 	if (emailsSent >= emailsLimit) {
 		return "This month's emails are used up. Campaigns can't go out until you upgrade or the month resets.";
 	}

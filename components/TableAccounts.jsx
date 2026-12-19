@@ -3,7 +3,7 @@ import MenuAccount from "@/components/MenuAccount";
 import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { describeBlocker, getAccountStatus, isBlocked, isTrustedAccount } from "@/lib/account-state";
-import { LIMITS, isCloud } from "@/lib/config";
+import { LIMITS, getSendLimitStart, isCloud } from "@/lib/config";
 import { formatCompact, formatDate, formatNumber } from "@/lib/format";
 import { getAccountLimits, getAccountPlan, getPlan, hasActiveFreePlan, isOnFreePlan } from "@/lib/plans";
 import { siteExtensions } from "@/lib/site-extensions";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 // A box that scrolls under its header, so a long list stays short on the page.
 export default function TableAccounts({ accounts, pinnedId }) {
 	const hasPlans = isCloud();
+	const sendLimitStart = hasPlans ? getSendLimitStart() : null;
 	const canTrust = Boolean(siteExtensions.sendCheck || siteExtensions.senderReview);
 	return (
 		<div className="overflow-hidden rounded-xl bg-card shadow-border [&_[data-slot=table-container]]:max-h-[min(30rem,70dvh)] [&_[data-slot=table-container]]:overflow-y-auto [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-card [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
@@ -79,6 +80,7 @@ export default function TableAccounts({ accounts, pinnedId }) {
 										freePlan={freePlan}
 										overrides={account.limitOverrides ?? {}}
 										planLimits={plan ? { emailsPerMonth: plan.emailsPerMonth, subscribers: plan.subscribers } : null}
+										sendLimit={sendLimitStart === null ? null : { daily: account.sendLimit?.daily ?? null, start: sendLimitStart }}
 										canTrust={canTrust}
 										isTrusted={isTrusted}
 										refundPending={Boolean(

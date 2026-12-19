@@ -20,11 +20,22 @@ const domainSchema = new mongoose.Schema(
 		records: [{ _id: false, purpose: String, type: { type: String }, name: String, value: String }],
 		// The DMARC record found on the domain, or on the closest parent with one (lib/dmarc-rules.js).
 		dmarc: { status: { type: String }, host: { type: String } },
-		// MailCheap's own last look at the records (lib/domain-dns.js): each one proxied, different or missing. Any of
+		// Clicksender's own last look at the records (lib/domain-dns.js): each one proxied, different or missing. Any of
 		// them stops a verified domain from sending, whatever the provider says.
 		dns: {
 			checkedAt: { type: Date },
 			problems: { type: [{ _id: false, purpose: String, type: { type: String }, name: String, state: String }], default: undefined },
+		},
+		// The same domain in the account's own Amazon SES (lib/own-ses.js), with the records it adds next to the server's.
+		ownSes: {
+			// Clicksender created the identity there, so disconnecting deletes it. One they had before stays theirs.
+			createdByClicksender: { type: Boolean },
+			verified: { type: Boolean },
+			dkimStatus: { type: String },
+			mailFromStatus: { type: String },
+			records: { type: [{ _id: false, purpose: String, type: { type: String }, name: String, value: String }], default: undefined },
+			error: { type: String },
+			checkedAt: { type: Date },
 		},
 		// The last check, which PostShiba's verification budget counts from, and the Domains page's last read, which doesn't.
 		checkedAt: { type: Date },

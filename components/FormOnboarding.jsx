@@ -233,5 +233,5 @@ const STEPS = [
 	{ key: "description", title: "What's it about?", hint: "One line, under its name on your signup form and website.", isOptional: true },
 	{ key: "website", title: "Do you have a website?", hint: "A link to it shows on your newsletter's website.", isOptional: true },
 	{ key: "fromName", title: "Who's it from?", hint: "The name your readers see in their inbox." },
-	{ key: "list", title: "Do you have subscribers already?", hint: "MailCheap suggests the plan that fits, for one issue a week. You import them later." },
+	{ key: "list", title: "Do you have subscribers already?", hint: "Clicksender suggests the plan that fits, for one issue a week. You import them later." },
 ];

@@ -1,7 +1,7 @@
 import { getAppUrl } from "@/lib/config";
 
 // The dashboard and the newsletter setup, the admin, the APIs, apps' consent and tracked links. / stays open: on
-// MailCheap Cloud, signed-out visitors get the landing page there. Sign-in stays open too: MailCheap Cloud's is
+// Clicksender, signed-out visitors get the landing page there. Sign-in stays open too: Clicksender's is
 // indexed, and crawlers read a self-hosted server's noindex. Archive hosts get their own robots.txt (proxy.js).
 const PRIVATE_PATHS = [
 	"/account",
@@ -14,6 +14,7 @@ const PRIVATE_PATHS = [
 	"/contacts",
 	"/domains",
 	"/mcp",
+	"/media",
 	"/newsletters",
 	"/oauth/",
 	"/restore",

@@ -87,9 +87,9 @@ export default function CampaignReport({
 	const canManage = !readOnly && hasRole(role, "admin");
 	const { stats } = campaign;
 	const id = campaign._id.toString();
-	// Held by the content check (lib/content-review.js): only MailCheap's review starts it, so it has no Resume.
+	// Held by the content check (lib/content-review.js): only Clicksender's review starts it, so it has no Resume.
 	const reviewCode = campaign.status === "paused" && REVIEW_CODES.has(campaign.pauseCode) ? campaign.pauseCode : null;
-	// Held by the review of who sends its newsletter (lib/sender-review.js): only MailCheap's decision starts it too.
+	// Held by the review of who sends its newsletter (lib/sender-review.js): only Clicksender's decision starts it too.
 	const senderCode = campaign.status === "paused" && SENDER_CODES.has(campaign.pauseCode) ? campaign.pauseCode : null;
 	// Held by a check during its send, alone or with its account's sends (lib/sending-checks.js): an admin lets it go on.
 	const checkCode = campaign.status === "paused" && HOLD_PAUSE_CODES.has(campaign.pauseCode) ? campaign.pauseCode : null;

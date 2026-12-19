@@ -159,7 +159,7 @@ describe("the preview", () => {
 		});
 		assert.match(html, /Notes &lt;b&gt;weekly&lt;\/b&gt;/, "text, never markup");
 		assert.equal(html.match(/Suscribirme/g).length, 2, "the header's button and the form's");
-		assert.match(html, /Únete a 1,240 lectores\. Free, unsubscribe anytime\./, "an empty text is MailCheap's");
+		assert.match(html, /Únete a 1,240 lectores\. Free, unsubscribe anytime\./, "an empty text is Clicksender's");
 		assert.match(html, /href="https:\/\/x\.com\/example"/);
 		assert.match(html, /Notes from the road/, "samples without issues");
 
@@ -170,7 +170,7 @@ describe("the preview", () => {
 		assert.match(preview({ view: "subscribed", draft: { texts: { subscribed: "¡Listo!" } } }), /¡Listo! The next issue lands in your inbox\./);
 		const pending = preview({ view: "pending" });
 		assert.match(pending, /Check your inbox/);
-		assert.match(pending, /Not in your inbox\? Check Promotions or Spam\./, "the English hint goes with MailCheap's own text");
+		assert.match(pending, /Not in your inbox\? Check Promotions or Spam\./, "the English hint goes with Clicksender's own text");
 		assert.doesNotMatch(preview({ view: "pending", draft: { texts: { pendingText: "Revisa tu correo." } } }), /Not in your inbox/);
 		assert.doesNotMatch(pending, /you@example\.com<\/span>.*Subscribe<\/span><\/div>/, "the form gives way");
 	});

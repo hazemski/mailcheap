@@ -10,7 +10,7 @@ import { answerConsent, findClientName, setConnectionTeam } from "@/lib/oauth";
 import { OWN_ACCOUNT_CHOICE, isExpiredOAuthQuery, readOAuthQuery, readOAuthQueryField } from "@/lib/oauth-rules";
 import { findSharedNewsletters } from "@/lib/team";
 
-const EXPIRED_MESSAGE = "This request expired. Go back to the app and connect MailCheap again.";
+const EXPIRED_MESSAGE = "This request expired. Go back to the app and connect Clicksender again.";
 
 // Allow or Cancel: either way the browser goes back to the app, with a code or with access_denied. Someone on a
 // newsletter's team picks the newsletter it works on (newsletter): their own account's, or one shared with them.
@@ -35,7 +35,7 @@ export async function answerConsentRequest(_state, formData) {
 	} catch (error) {
 		if (isExpiredOAuthQuery(error)) return { error: EXPIRED_MESSAGE };
 		console.error("[oauth] Consent failed:", error?.message);
-		return { error: "Couldn't answer the app. Go back to it and connect MailCheap again." };
+		return { error: "Couldn't answer the app. Go back to it and connect Clicksender again." };
 	}
 	if (!url) return { error: EXPIRED_MESSAGE };
 	if (accept) {

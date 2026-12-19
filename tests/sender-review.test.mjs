@@ -8,7 +8,7 @@ import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
 
 // The review of who sends a newsletter as every server runs it (lib/sender-review.js): what holds a send, what its owner
-// and the admins see, and the decisions. MailCheap Cloud's own review fills siteExtensions.senderReview; these tests
+// and the admins see, and the decisions. Clicksender's own review fills siteExtensions.senderReview; these tests
 // stand in for it with reviews of their own, and without one nothing is held.
 let app;
 let m;
@@ -37,8 +37,8 @@ function standIn(answer, reread = null) {
 	return calls;
 }
 
-// MailCheap's alerts to that address, not its sign-in codes.
-const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[MailCheap]"));
+// Clicksender's alerts to that address, not its sign-in codes.
+const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[Clicksender]"));
 
 // A newsletter on the shared address with two contacts, and an API key.
 async function customer(email) {
@@ -142,7 +142,7 @@ describe("what its owner sees", () => {
 		const review = await card({ status: "review" });
 		assert.match(review, /“Field notes” is in review/);
 		assert.match(review, /We look at new newsletters before they send because we care about your deliverability/);
-		assert.match(review, /A person at MailCheap takes a look, and we typically reply within 24 hours\./);
+		assert.match(review, /A person at Clicksender takes a look, and we typically reply within 24 hours\./);
 		assert.match(review, /<a [^>]*href="\/help\/sending#review-why"[^>]*>Learn why<\/a>/);
 		assert.match(review, /Waiting: <\/span><a href="\/campaigns\/6a0000000000000000000002"/);
 		assert.ok(review.indexOf("Chat with us") < review.indexOf("Waiting: "), "the chat sits beside what it says, not under the issues");
@@ -151,14 +151,14 @@ describe("what its owner sees", () => {
 		assert.match(questions, /A few questions about “Field notes”/);
 		assert.match(questions, /<label[^>]*>How did the people on your list sign up\?<\/label>/);
 		assert.match(questions, /Send answers/);
-		assert.match(questions, /Your answers go straight to a person at MailCheap, and we typically reply within 24 hours once you(&#x27;|')ve sent them/);
+		assert.match(questions, /Your answers go straight to a person at Clicksender, and we typically reply within 24 hours once you(&#x27;|')ve sent them/);
 		const forTeam = await card({ status: "questions", questions: ["How did the people on your list sign up?"] }, { canAnswer: false });
 		assert.doesNotMatch(forTeam, /Send answers|<label/, "a newsletter's team sees they were asked, its owner answers");
 		assert.match(forTeam, /from its owner, who answers on their overview/);
 
 		const answered = await card({ status: "answered" });
 		assert.match(answered, /Thanks, we(&#x27;|')re reading your answers/);
-		assert.match(answered, /A person at MailCheap reads them, and we typically reply within 24 hours\./);
+		assert.match(answered, /A person at Clicksender reads them, and we typically reply within 24 hours\./);
 		const rejected = await card({ status: "rejected", note: "Your list was bought from another newsletter" });
 		assert.match(rejected, /“Field notes” can(&#x27;|')t send for now/);
 		assert.match(rejected, /Your list was bought from another newsletter\./);
@@ -173,11 +173,11 @@ describe("what its owner sees", () => {
 		assert.doesNotMatch(checking, /24 hours|in review/, "nobody needs to look at it");
 	});
 
-	test("who takes a look is the server's own word: MailCheap Cloud's aside, or none", async () => {
+	test("who takes a look is the server's own word: Clicksender's aside, or none", async () => {
 		m.siteExtensions.reviewerAside = "it's just Ada";
-		assert.match(await card({ status: "review" }), /A person at MailCheap \(it(&#x27;|')s just Ada\) takes a look/);
-		assert.match(await card({ status: "questions", questions: ["Why?"] }), /go straight to a person at MailCheap \(it(&#x27;|')s just Ada\),/);
-		assert.match(await card({ status: "answered" }), /A person at MailCheap \(it(&#x27;|')s just Ada\) reads them/);
+		assert.match(await card({ status: "review" }), /A person at Clicksender \(it(&#x27;|')s just Ada\) takes a look/);
+		assert.match(await card({ status: "questions", questions: ["Why?"] }), /go straight to a person at Clicksender \(it(&#x27;|')s just Ada\),/);
+		assert.match(await card({ status: "answered" }), /A person at Clicksender \(it(&#x27;|')s just Ada\) reads them/);
 		m.siteExtensions.reviewerAside = null;
 		assert.doesNotMatch(await card({ status: "review" }), /\(it/);
 	});
@@ -228,12 +228,12 @@ describe("before a newsletter's first issues", () => {
 		const { user, id } = await hold("held-sender@example.com");
 		const campaign = await loadCampaign(user, id);
 		assert.deepEqual([campaign.status, campaign.pauseCode], ["paused", "sender_review"]);
-		assert.match(campaign.pauseReason, /^In review: a person at MailCheap looks at this newsletter/);
+		assert.match(campaign.pauseReason, /^In review: a person at Clicksender looks at this newsletter/);
 		assert.deepEqual((await loadReview(user)).details, HELD.details, "what the review keeps for itself");
 
 		const toOwner = emailsTo("held-sender@example.com", emailsBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Your newsletter is in review"]);
-		assert.match(toOwner[0].text, /^Your newsletter is in review\nA person at MailCheap takes a look at “held-sender news” before its next issues go out\./);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Your newsletter is in review"]);
+		assert.match(toOwner[0].text, /^Your newsletter is in review\nA person at Clicksender takes a look at “held-sender news” before its next issues go out\./);
 		assert.doesNotMatch(JSON.stringify(toOwner), /one import|ceramics shop|only the review/, "never the review's reasons");
 		assert.deepEqual(emailsTo("admin@example.com", emailsBefore), [], "Needs a look, not an email");
 		const waiting = await m.Alert.findOne({ accountId: null, key: `sender-review:${user.newsletterId}` }).lean();
@@ -257,7 +257,7 @@ describe("before a newsletter's first issues", () => {
 		assert.deepEqual(await as(admin, () => m.admin.approveSenderReviewAction(user.newsletterId)), { ok: true, released: 1 });
 		assert.equal((await loadCampaign(user, id)).status, "sending");
 		assert.equal((await loadReview(user)).status, "approved");
-		assert.deepEqual(emailsTo("held-sender@example.com", approvedBefore).map(({ subject }) => subject), ["[MailCheap] Your newsletter is approved"]);
+		assert.deepEqual(emailsTo("held-sender@example.com", approvedBefore).map(({ subject }) => subject), ["[Clicksender] Your newsletter is approved"]);
 		assert.equal(await m.holds.findSendingHolds(await loadAccount(user), await loadNewsletter(user)), null, "nothing waits anymore");
 	});
 
@@ -272,11 +272,11 @@ describe("before a newsletter's first issues", () => {
 
 		const emailsBefore = platformEmails.length;
 		const refused = await as(user, () => m.campaigns.sendCampaignToMore(id, {}));
-		assert.match(refused.error ?? "", /^In review: a person at MailCheap looks at this newsletter/);
+		assert.match(refused.error ?? "", /^In review: a person at Clicksender looks at this newsletter/);
 		assert.equal((await loadReview(user)).status, "review");
 		assert.equal((await loadCampaign(user, id)).status, "sent", "a sent issue stays as it was");
 		const toOwner = emailsTo("more-sender@example.com", emailsBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Your newsletter is in review"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Your newsletter is in review"]);
 		assert.match(toOwner[0].text, /and you can send “This week” to more contacts as soon as it's approved\./);
 		assert.deepEqual(emailsTo("admin@example.com", emailsBefore), [], "Needs a look, not an email");
 		assert.equal((await m.Alert.findOne({ accountId: null, key: `sender-review:${user.newsletterId}` }).lean())?.title, "A newsletter waits for your review");
@@ -295,12 +295,12 @@ describe("before a newsletter's first issues", () => {
 		const reviewer = { REVIEW_REPLY_TO: "reviewer@example.com", URGENT_REPLY_TO: "owner-help@example.com" };
 		assert.deepEqual(await withEnv(reviewer, () => as(admin, () => m.admin.askSenderQuestionsAction(user.newsletterId, questions))), { ok: true });
 		const [asked] = emailsTo("questioned-sender@example.com", askedBefore);
-		assert.equal(asked.subject, "[MailCheap] A few questions about your newsletter");
+		assert.equal(asked.subject, "[Clicksender] A few questions about your newsletter");
 		assert.equal(asked.reply_to, "reviewer@example.com", "replies go to whoever reviews");
 		assert.match(asked.text, /1\. How did the people on your list sign up\? 2\. Which website do you sell on\?/);
 		assert.match(
 			asked.text,
-			/Answer them on your overview, it takes a minute: your answers go straight to a person at MailCheap \(it's just Ada\), and we typically reply within 24 hours\./
+			/Answer them on your overview, it takes a minute: your answers go straight to a person at Clicksender \(it's just Ada\), and we typically reply within 24 hours\./
 		);
 		assert.match((await loadCampaign(user, id)).pauseReason, /a few questions/);
 		const notice = await m.review.getSenderReviewNotice(await loadAccount(user), await loadNewsletter(user));
@@ -324,10 +324,10 @@ describe("before a newsletter's first issues", () => {
 		assert.match(answeredAlert.occurrences.at(-1).detail, /The check now reads it as clean/);
 		assert.equal((await loadCampaign(user, id)).status, "paused", "it still waits for an admin");
 		const [thanks] = emailsTo("questioned-sender@example.com", answeredBefore);
-		assert.equal(thanks?.subject, "[MailCheap] Thanks for your answers");
+		assert.equal(thanks?.subject, "[Clicksender] Thanks for your answers");
 		assert.match(
 			thanks.text,
-			/A person at MailCheap \(it's just Ada\) reads your answers about “questioned-sender news”\. We typically reply within 24 hours, and its issues wait until then\./
+			/A person at Clicksender \(it's just Ada\) reads your answers about “questioned-sender news”\. We typically reply within 24 hours, and its issues wait until then\./
 		);
 		assert.doesNotMatch(thanks.text, /The check now reads/, "never what the check makes of them");
 		const twice = await callApi("POST", `/api/v1/newsletters/${user.newsletterId}/review-answers`, { key: user.key, body: { answers: ["Again", "Again"] } });
@@ -364,7 +364,7 @@ describe("before a newsletter's first issues", () => {
 		const campaign = await loadCampaign(user, id);
 		assert.deepEqual([campaign.pauseCode, campaign.pauseReason], ["sender_rejected", `This newsletter can't send for now: ${note}`]);
 		const [rejected] = emailsTo("rejected-sender@example.com", rejectedBefore);
-		assert.equal(rejected.subject, "[MailCheap] Your newsletter can't send for now");
+		assert.equal(rejected.subject, "[Clicksender] Your newsletter can't send for now");
 		assert.match(rejected.text, /Your list was bought from another newsletter\. Its issues stay unsent/);
 
 		const next = await draft(user, "Another one");
@@ -392,7 +392,7 @@ describe("before a newsletter's first issues", () => {
 		const review = await loadReview(user);
 		assert.deepEqual([review.status, review.details.known, review.details.kept], ["approved", "a hold at approval", "only the review reads this"]);
 		assert.equal(asked.at(-1)?.known, "a hold at approval", "kept before the release asked");
-		assert.deepEqual(emailsTo("approved-holds@example.com", emailsBefore).map(({ subject }) => subject), ["[MailCheap] Your newsletter is approved"]);
+		assert.deepEqual(emailsTo("approved-holds@example.com", emailsBefore).map(({ subject }) => subject), ["[Clicksender] Your newsletter is approved"]);
 	});
 
 	test("approving a newsletter sends the latest issue it held, and its older ones go back to drafts, its owner told", async () => {
@@ -429,7 +429,7 @@ describe("before a newsletter's first issues", () => {
 		const review = await loadReview(user);
 		assert.deepEqual([review.status, review.decidedBy, review.note], ["approved", "admin@example.com", undefined]);
 		const [approved] = emailsTo("undone-sender@example.com", approvedBefore);
-		assert.equal(approved.subject, "[MailCheap] Your newsletter is approved");
+		assert.equal(approved.subject, "[Clicksender] Your newsletter is approved");
 		assert.match(approved.text, /sends as usual now, and “This week” is on the way\. “Half sent” had started going out: it stays paused until you resume it\./);
 		const { notifications } = await as(user, () => m.notifications.getNotifications());
 		assert.ok(notifications.some(({ title }) => title === "Your newsletter is approved"), "the bell says so");
@@ -447,7 +447,7 @@ describe("before a newsletter's first issues", () => {
 		assert.deepEqual(await as(admin, () => m.admin.rejectSenderReviewAction(user.newsletterId, { block: true })), { ok: true });
 		const blocked = await loadAccount(user);
 		assert.deepEqual([blocked.status, Boolean(blocked.billingPausedAt), pauseChanges()], ["paused", true, ["pause_collection[behavior]"]]);
-		const blockedEmail = emailsTo(user.email, rejectedBefore).find(({ subject }) => subject === "[MailCheap] Account blocked");
+		const blockedEmail = emailsTo(user.email, rejectedBefore).find(({ subject }) => subject === "[Clicksender] Account blocked");
 		const planEnds = m.format.formatDate(m.accountState.getBlockedPlanEnd(blocked.billingPausedAt));
 		assert.ok(blockedEmail.text.includes(`Your plan isn't billed while it's blocked, and ends on ${planEnds} if it's still blocked then.`), blockedEmail.text);
 
@@ -493,7 +493,7 @@ describe("before a newsletter's first issues", () => {
 		assert.deepEqual([stopped.status, stopped.pauseCode, stopped.pauseReason], ["paused", "sender_rejected", `This newsletter can't send for now: ${note}`]);
 		assert.equal((await loadReview(user)).status, "rejected");
 		const toOwner = emailsTo("passed-rejected@example.com", rejectedBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Your newsletter can't send for now"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Your newsletter can't send for now"]);
 		const next = await draft(user, "Next week");
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(next, {})), { ok: true, held: true }, "nor do its next issues");
 		assert.deepEqual(await as(admin, () => m.admin.rejectSenderReviewAction(user.newsletterId, {})), { error: "Nothing waits for a review here" }, "once");
@@ -512,10 +512,10 @@ describe("before a newsletter's first issues", () => {
 		const paused = await loadCampaign(user, id);
 		assert.deepEqual([paused.status, paused.pauseCode], ["paused", "sender_review"]);
 		const toOwner = emailsTo("revoked-sender@example.com", revokedBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Your newsletter is in review"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Your newsletter is in review"]);
 		assert.match(
 			toOwner[0].text,
-			/A person at MailCheap takes another look at “revoked-sender news” before its next issues go out\. We typically reply within 24 hours, and its issues wait until then\. What was going out paused where it was, and goes on once it's approved\./
+			/A person at Clicksender takes another look at “revoked-sender news” before its next issues go out\. We typically reply within 24 hours, and its issues wait until then\. What was going out paused where it was, and goes on once it's approved\./
 		);
 		const page = renderToStaticMarkup(await as(admin, () => m.adminPage({ params: Promise.resolve({ id: user.newsletterId }) })));
 		assert.match(page, /<dt[^>]*>Revoked<\/dt><dd[^>]*>admin@example\.com, /);
@@ -614,7 +614,7 @@ describe("before a newsletter's first issues", () => {
 		const campaign = await loadCampaign(user, id);
 		assert.deepEqual([campaign.status, campaign.pauseCode], ["draft", undefined], "a draft again");
 		const [email] = emailsTo("checked-blocked@example.com", emailsBefore);
-		assert.equal(email?.subject, "[MailCheap] Send didn't start");
+		assert.equal(email?.subject, "[Clicksender] Send didn't start");
 		assert.match(email.text, /“This week” couldn't go out: .+\. It's a draft again, ready to send once that's sorted\./);
 	});
 
@@ -655,7 +655,7 @@ describe("before a newsletter's first issues", () => {
 		assert.ok(markup.includes(`${attention.moreSenderReviews} more newsletters wait for your review, after these`), "the page says how many more");
 	});
 
-	test("the admin page shows the review, what MailCheap Cloud adds about who sends it, and the decisions", async () => {
+	test("the admin page shows the review, what Clicksender adds about who sends it, and the decisions", async () => {
 		const { user, id } = await hold("admin-page@example.com");
 		m.siteExtensions.getSenderAdminRows = async () => ({
 			account: [{ label: "Signed up", items: [{ text: "Two days ago" }] }],
@@ -727,7 +727,7 @@ describe("as an issue is scheduled", () => {
 		assert.deepEqual([scheduled.status, scheduled.scheduledAt.toISOString()], ["scheduled", at.toISOString()], "the issue keeps its time");
 
 		const toOwner = emailsTo("scheduled-held@example.com", emailsBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Your newsletter is in review"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Clicksender] Your newsletter is in review"]);
 		assert.match(toOwner[0].text, /We typically reply within 24 hours, and “This week” goes out as scheduled once it's approved\./);
 		assert.deepEqual(emailsTo("admin@example.com", emailsBefore), [], "Needs a look, not an email");
 		const waiting = await m.Alert.findOne({ accountId: null, key: `sender-review:${user.newsletterId}` }).lean();
@@ -932,7 +932,7 @@ describe("when reviews and decisions cross", () => {
 		assert.deepEqual([held.status, held.pauseCode], ["paused", "sender_review"]);
 		assert.deepEqual(
 			emailsTo("two-at-once@example.com", emailsBefore).map(({ subject }) => subject),
-			["[MailCheap] A few questions about your newsletter"],
+			["[Clicksender] A few questions about your newsletter"],
 			"its owner hears of it once"
 		);
 		assert.equal((await m.review.getSenderReviewNotice(await loadAccount(user), await loadNewsletter(user))).status, "questions", "they can answer");
