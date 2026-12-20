@@ -40,13 +40,22 @@ test("every article in lib/help.js has its page, and every page there is in the 
 });
 
 test("plans and the warm-up are Clicksender's only: a self-hosted server leaves them out", () => {
-	const cloud = getHelpArticles({ MAILCHEAP_CLOUD: "true", OWN_SES_OFFERED: "true" }).map(({ slug }) => slug);
-	const selfHosted = getHelpArticles({}).map(({ slug }) => slug);
+	const cloud = getHelpArticles({ MAILCHEAP_CLOUD: "true", OWN_SES_OFFERED: "true", WEBSITES_OFFERED: "true" }).map(({ slug }) => slug);
+	const selfHosted = getHelpArticles({ WEBSITES_OFFERED: "true" }).map(({ slug }) => slug);
 	assert.deepEqual(cloud, HELP_ARTICLES.map(({ slug }) => slug));
 	assert.deepEqual(
 		cloud.filter((slug) => !selfHosted.includes(slug)),
 		["warm-up", "plans", "own-amazon-ses"]
 	);
+});
+
+test("without websites, website analytics is left out and the website article is about signups", () => {
+	const off = getHelpArticles({ MAILCHEAP_CLOUD: "true" });
+	assert.equal(off.some(({ slug }) => slug === "website-analytics"), false);
+	assert.equal(off.find(({ slug }) => slug === "website").title, "Signups");
+	const on = getHelpArticles({ MAILCHEAP_CLOUD: "true", WEBSITES_OFFERED: "true" });
+	assert.equal(on.find(({ slug }) => slug === "website").title, "Website and signups");
+	assert.ok(on.some(({ slug }) => slug === "website-analytics"));
 });
 
 test("the own Amazon SES article is only there while that offer is on", () => {

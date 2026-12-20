@@ -172,7 +172,9 @@ function ListPalette({ colors }) {
 // show the other, and so does editing its colors: they change nothing on the theme. Where emails sit only shows on a
 // computer's wider screen: picking it brings up the email there.
 function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) {
-	const [view, setView] = useState("website");
+	// Without a website, the preview is the email alone.
+	const views = newsletter.archiveEnabled ? VIEWS : VIEWS.filter(({ id }) => id !== "website");
+	const [view, setView] = useState(views[0].id);
 	const [device, setDevice] = useState("desktop");
 	const [pickedMode, setPickedMode] = useState(null);
 	const resolved = useMemo(() => resolveTheme(draft), [draft]);
@@ -229,7 +231,7 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 			<div className="order-first flex flex-col gap-3 lg:order-none lg:min-h-0">
 				<div className="flex shrink-0 items-center justify-between gap-3">
 					<div role="tablist" aria-label="Preview" className="flex w-fit gap-1 rounded-xl bg-muted p-1">
-						{VIEWS.map(({ id, label, icon: Icon }) => (
+						{views.map(({ id, label, icon: Icon }) => (
 							<button
 								key={id}
 								type="button"

@@ -318,7 +318,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 				</span>
 				<input type="hidden" name="fromEmail" value={fromEmail} />
 			</Field>
-			{authors && <FieldAuthor newsletterId={newsletter._id} {...authors} />}
+			{authors && <FieldAuthor newsletterId={newsletter._id} isWebsiteOn={Boolean(newsletter.archiveEnabled)} {...authors} />}
 			<Field
 				label="Postal address"
 				htmlFor={POSTAL_ADDRESS_ID}
@@ -997,7 +997,7 @@ function CleanupTotals({ totals }) {
 // Who the newsletter's new issues start with (lib/authors.js), whose address gets the replies to its own emails. Saved as
 // it's picked, like the authors added and edited here, so Save and Discard leave it as it is. list: its authors as
 // PickerAuthor takes them; defaultId: the default one's, whose place goes to the first of the others once they're removed.
-function FieldAuthor({ newsletterId, list, defaultId, suggestion }) {
+function FieldAuthor({ newsletterId, list, defaultId, suggestion, isWebsiteOn }) {
 	const [authors, setAuthors] = useState(list);
 	const [chosenId, setChosenId] = useState(defaultId);
 	const authorId = authors.some(({ id }) => id === chosenId) ? chosenId : (authors[0]?.id ?? null);
@@ -1029,6 +1029,7 @@ function FieldAuthor({ newsletterId, list, defaultId, suggestion }) {
 				onAdd={(values) => addDefaultAuthor(newsletterId, values)}
 				onAuthorsChange={setAuthors}
 				onAuthorChange={setChosenId}
+				isWebsiteOn={isWebsiteOn}
 			/>
 		</Field>
 	);

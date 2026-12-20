@@ -33,8 +33,9 @@ import { cn } from "@/lib/utils";
 
 // What the issue's sections pick from, which the campaign's page gives (components/FormCampaign.jsx): the newsletter's
 // segments, { id, name, description }, every tag and segment with how many of the issue's readers each picks
-// (countAll), how many of them one tag or segment picks, or everyone (countReaders), and a segment made on the spot
-// (newSegment(onSaved)).
+// (countAll), how many of them one tag or segment picks, or everyone (countReaders), a segment made on the spot
+// (newSegment(onSaved)), and whether the newsletter has a website (isWebsiteOn): without one, where a section shows
+// isn't asked, unless it's set to the website only.
 export const SectionsContext = createContext(null);
 
 const EVERYONE = "everyone";
@@ -57,6 +58,7 @@ export default function BlockSection({ node, updateAttributes, editor, getPos })
 	const isDeleted = rule?.group?.kind === "segment" && !segments.some(({ id }) => id === rule.group.value);
 	const hasProblem = !rule || isDeleted;
 	const PlaceIcon = place === "email" ? Mail : place === "web" ? Globe : UsersRound;
+	const isPlaceShown = context?.isWebsiteOn !== false || place === "web";
 
 	// Opened once: the attribute stays out of the issue's HTML and its undo history.
 	useEffect(() => {
@@ -117,7 +119,7 @@ export default function BlockSection({ node, updateAttributes, editor, getPos })
 							<PlaceIcon aria-hidden="true" className="size-3.5 shrink-0" />
 							<span className="truncate">
 								{rule ? describeSectionReaders(rule, segments) : "Pick who sees this section"}
-								<span className="text-muted-foreground"> · {SECTION_PLACE_LABELS[place]}</span>
+								{isPlaceShown && <span className="text-muted-foreground"> · {SECTION_PLACE_LABELS[place]}</span>}
 							</span>
 							<ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
 						</button>
@@ -146,6 +148,7 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 	const groupKey = group ? formatSectionGroup(group) : EVERYONE;
 	const isExcept = Boolean(rule?.isExcept);
 	const place = rule?.place ?? "both";
+	const isPlaceShown = context?.isWebsiteOn !== false || place === "web";
 	const [counted, setCounted] = useState(null);
 	const count = place !== "web" && !isDeleted && counted?.key === groupKey ? counted.count : null;
 
@@ -181,26 +184,28 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 						<Switch checked={isExcept} disabled={!group || place === "web"} onCheckedChange={(checked) => onChange({ group, isExcept: checked, place })} />
 					</label>
 				</div>
-				<div className="flex flex-col gap-2">
-					<p className="text-sm font-medium">Show it in</p>
-					<div role="radiogroup" aria-label="Show it in" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
-						{SECTION_PLACES.map((item) => (
-							<button
-								key={item}
-								type="button"
-								role="radio"
-								aria-checked={place === item}
-								onClick={() => pickPlace(item)}
-								className={cn(
-									"h-7 rounded-md px-1 text-xs font-medium whitespace-nowrap outline-none transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
-									place === item ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-								)}
-							>
-								{SECTION_PLACE_LABELS[item]}
-							</button>
-						))}
+				{isPlaceShown && (
+					<div className="flex flex-col gap-2">
+						<p className="text-sm font-medium">Show it in</p>
+						<div role="radiogroup" aria-label="Show it in" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+							{SECTION_PLACES.map((item) => (
+								<button
+									key={item}
+									type="button"
+									role="radio"
+									aria-checked={place === item}
+									onClick={() => pickPlace(item)}
+									className={cn(
+										"h-7 rounded-md px-1 text-xs font-medium whitespace-nowrap outline-none transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
+										place === item ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+									)}
+								>
+									{SECTION_PLACE_LABELS[item]}
+								</button>
+							))}
+						</div>
 					</div>
-				</div>
+				)}
 			</div>
 			<div className="flex flex-col border-t p-1">
 				{group && (

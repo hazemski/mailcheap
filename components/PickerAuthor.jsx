@@ -29,7 +29,7 @@ const TRIGGERS = {
 // showInEmails, gravatarHash }, kept by the parent, which onAuthorsChange and onAuthorChange update, the chosen one to
 // null once they're removed. suggestion: what a first author starts with. Members add authors and pick them; the
 // newsletter's admins edit and remove them too. variant: row in the editor's rows, field among a form's fields.
-export default function PickerAuthor({ ref, authors, authorId, suggestion, onPick, onAdd, onAuthorsChange, onAuthorChange, variant = "row" }) {
+export default function PickerAuthor({ ref, authors, authorId, suggestion, onPick, onAdd, onAuthorsChange, onAuthorChange, variant = "row", isWebsiteOn = true }) {
 	const [dialog, setDialog] = useState({ isOpen: false, author: null });
 	const [isPicking, startPicking] = useTransition();
 	const canEdit = useHasRole("admin");
@@ -91,6 +91,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 			suggestion={authors.length === 0 ? suggestion : null}
 			onSave={save}
 			onRemove={canEdit && dialog.author ? remove : null}
+			isWebsiteOn={isWebsiteOn}
 		/>
 	);
 

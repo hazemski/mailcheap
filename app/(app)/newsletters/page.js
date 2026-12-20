@@ -4,6 +4,7 @@ import CardSettingsSection from "@/components/CardSettingsSection";
 import HeaderPage from "@/components/HeaderPage";
 import LayoutNarrow from "@/components/LayoutNarrow";
 import RedirectSettingsField from "@/components/RedirectSettingsField";
+import { isWebsiteOffered } from "@/lib/config";
 import { DESIGN_SECTION, FORM_SECTION, NOTIFICATIONS_SECTION, SETTINGS_SECTIONS, TEAM_SECTION, getSectionPath } from "@/lib/newsletter-sections";
 import { getSettingsPage } from "@/lib/settings-page";
 import { getDesignSummary, getSettingsSummary, getTeamSummary } from "@/lib/settings-summary";
@@ -32,7 +33,7 @@ export default async function SettingsPage() {
 			<RedirectSettingsField />
 			<HeaderPage title="Settings" />
 			<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				{SETTINGS_SECTIONS.map(({ id, label }, index) => (
+				{SETTINGS_SECTIONS.filter(({ id }) => id !== "website" || isWebsiteOffered()).map(({ id, label }, index) => (
 					<li key={id}>
 						<CardSettingsSection
 							href={getSectionPath(id)}

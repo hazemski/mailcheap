@@ -11,6 +11,8 @@ process.env.MAILCHEAP_TEST = "1";
 process.env.MAILCHEAP_API_RATE_LIMIT ??= "10000";
 process.env.MAILCHEAP_API_BURST_LIMIT ??= "10000";
 process.env.MAILCHEAP_API_IP_LIMIT ??= "10000";
+// The suites test newsletters' websites; tests/websites-off.test.mjs tests Clicksender without them.
+process.env.WEBSITES_OFFERED ??= "true";
 
 // Mongoose warns on stderr each time a query uses an option it deprecated, which Vercel logs as an error: a test that
 // sets one off fails.

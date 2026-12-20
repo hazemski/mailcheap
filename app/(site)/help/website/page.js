@@ -4,7 +4,7 @@ import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { INDEXED_WEBSITE } from "@/lib/archive-seo";
 import { isBotIdEnabled } from "@/lib/bot-check";
-import { LIMITS, getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
+import { LIMITS, getArchiveCnameTarget, getSharedDomain, isCloud, isWebsiteOffered } from "@/lib/config";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { getSignupScale } from "@/lib/plans";
@@ -21,179 +21,187 @@ export default function WebsitePage() {
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 	const signupBounces = LIMITS.signupBounces;
 	const confirmationRates = LIMITS.confirmationRates;
+	// Without websites (isWebsiteOffered), the article is about signups alone.
+	const hasWebsites = isWebsiteOffered();
 
 	return (
 		<ArticleHelp slug="website">
-			<h2 id="website">Your newsletter&apos;s website</h2>
-			<p>
-				Each newsletter has a public website: a home page with your issues and a signup form, a page for each issue, and an author
-				page with your bio and photo. It&apos;s on for new newsletters and goes live after your first issue.
-				{sharedDomain && (
-					<>
-						{" "}
-						It lives at <code>your-newsletter.{sharedDomain}</code>
-						{hasOwnHost && (
-							<>
-								, or on a subdomain of <a href="#own-domain">your own domain</a>
-							</>
-						)}
-						.
-					</>
-				)}
-				{isCloud() && " It stays online while your account has a plan."}
-			</p>
-			<p>
-				On the <LinkApp href="/newsletters/website">Website page</LinkApp> of your newsletter&apos;s settings, turn it on or off
-				{hasOwnHost && ", put it on your own domain"} and add analytics. Its{" "}
-				<LinkApp href="/newsletters/website/editor">Edit website</LinkApp> button opens the editor, where you write what readers
-				read there beside a live preview of its home page: the publication&apos;s description, its social links and the{" "}
-				<a href="#texts">signup texts</a>. Exit brings you back. An author&apos;s bio, photo and their own social links are under
-				Author on the <LinkApp href="/newsletters/sender">Sender page</LinkApp>. Each page has its own picture for when it&apos;s
-				shared.
-			</p>
-			<p id="search-engines">
-				Search engines index your website, from a sitemap of your issues, once you&apos;ve sent {INDEXED_WEBSITE.issues} issues to{" "}
-				{formatNumber(INDEXED_WEBSITE.readers)} people or more{isCloud() && " on a paid plan"}
-				{hasOwnHost && ", and from your first issue on your own domain"}. Until then, its pages ask them to stay out.
-			</p>
-			<p>
-				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}
-				<LinkApp href="/newsletters/design">Design page</LinkApp>. Readers get its light or dark colors, the ones their device uses,
-				and switch between System, Light and Dark at the bottom of every page, unless you give everyone one mode with the
-				theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with Clicksender link."}{" "}
-				<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
-			</p>
-
-			{hasOwnHost && (
+			{hasWebsites && (
 				<>
-					<h2 id="own-domain">Your own domain</h2>
+					<h2 id="website">Your newsletter&apos;s website</h2>
 					<p>
-						Your website can live on a subdomain of a domain you own, like <code>news.example.com</code>
-						{sharedDomain && (
-							<>
-								, instead of <code>your-newsletter.{sharedDomain}</code>
-							</>
-						)}
-						. It&apos;s separate from the address you send from: you don&apos;t need to send from that domain.
-						{isCloud() && " It needs a plan."}
-					</p>
-					<p>
-						On the <LinkApp href="/newsletters/website">Website page</LinkApp>, type the subdomain under Your own domain and click
-						Add domain. The card then lists the DNS records to add where your domain is managed (your registrar or DNS provider):
-					</p>
-					<ol>
-						<li>
-							<strong>Points to Clicksender</strong>: a CNAME record that sends your subdomain&apos;s visitors to Clicksender.
-						</li>
-						<li>
-							<strong>Proves it&apos;s yours</strong>: a TXT record only your account gets, so nobody else can claim your subdomain, even
-							with the CNAME in place.
-						</li>
-						{isCloud() && (
-							<li>
-								<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where Clicksender runs. It asks for
-								one more TXT record.
-							</li>
-						)}
-					</ol>
-					<p>
-						Copy each host and value with its button. DNS changes can take up to a few hours: click Check now to look again. Once the
-						records are found, your website and the tracked and unsubscribe links in your next emails move to your subdomain.
+						Each newsletter has a public website: a home page with your issues and a signup form, a page for each issue, and an author
+						page with your bio and photo. It&apos;s on for new newsletters and goes live after your first issue.
 						{sharedDomain && (
 							<>
 								{" "}
-								Your website still opens at <code>your-newsletter.{sharedDomain}</code>
+								It lives at <code>your-newsletter.{sharedDomain}</code>
+								{hasOwnHost && (
+									<>
+										, or on a subdomain of <a href="#own-domain">your own domain</a>
+									</>
+								)}
+								.
 							</>
 						)}
-						{sharedDomain ? ", and" : " The"} emails you already sent keep their links. If your DNS is on Cloudflare, turn off the
-						proxy (the orange cloud) for the CNAME record.
+						{isCloud() && " It stays online while your account has a plan."}
 					</p>
 					<p>
-						Keep the CNAME record: without it, your website and the links in your emails stop working, and the card says so. A newsletter
-						has one domain at a time. Removing it puts your website and the links in your next emails back where they were. Links in
-						emails you already sent keep working as long as the subdomain points at Clicksender.
+						On the <LinkApp href="/newsletters/website">Website page</LinkApp> of your newsletter&apos;s settings, turn it on or off
+						{hasOwnHost && ", put it on your own domain"} and add analytics. Its{" "}
+						<LinkApp href="/newsletters/website/editor">Edit website</LinkApp> button opens the editor, where you write what readers
+						read there beside a live preview of its home page: the publication&apos;s description, its social links and the{" "}
+						<a href="#texts">signup texts</a>. Exit brings you back. An author&apos;s bio, photo and their own social links are under
+						Author on the <LinkApp href="/newsletters/sender">Sender page</LinkApp>. Each page has its own picture for when it&apos;s
+						shared.
+					</p>
+					<p id="search-engines">
+						Search engines index your website, from a sitemap of your issues, once you&apos;ve sent {INDEXED_WEBSITE.issues} issues to{" "}
+						{formatNumber(INDEXED_WEBSITE.readers)} people or more{isCloud() && " on a paid plan"}
+						{hasOwnHost && ", and from your first issue on your own domain"}. Until then, its pages ask them to stay out.
+					</p>
+					<p>
+						Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}
+						<LinkApp href="/newsletters/design">Design page</LinkApp>. Readers get its light or dark colors, the ones their device uses,
+						and switch between System, Light and Dark at the bottom of every page, unless you give everyone one mode with the
+						theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with Clicksender link."}{" "}
+						<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
+					</p>
+
+					{hasOwnHost && (
+						<>
+							<h2 id="own-domain">Your own domain</h2>
+							<p>
+								Your website can live on a subdomain of a domain you own, like <code>news.example.com</code>
+								{sharedDomain && (
+									<>
+										, instead of <code>your-newsletter.{sharedDomain}</code>
+									</>
+								)}
+								. It&apos;s separate from the address you send from: you don&apos;t need to send from that domain.
+								{isCloud() && " It needs a plan."}
+							</p>
+							<p>
+								On the <LinkApp href="/newsletters/website">Website page</LinkApp>, type the subdomain under Your own domain and click
+								Add domain. The card then lists the DNS records to add where your domain is managed (your registrar or DNS provider):
+							</p>
+							<ol>
+								<li>
+									<strong>Points to Clicksender</strong>: a CNAME record that sends your subdomain&apos;s visitors to Clicksender.
+								</li>
+								<li>
+									<strong>Proves it&apos;s yours</strong>: a TXT record only your account gets, so nobody else can claim your subdomain, even
+									with the CNAME in place.
+								</li>
+								{isCloud() && (
+									<li>
+										<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where Clicksender runs. It asks for
+										one more TXT record.
+									</li>
+								)}
+							</ol>
+							<p>
+								Copy each host and value with its button. DNS changes can take up to a few hours: click Check now to look again. Once the
+								records are found, your website and the tracked and unsubscribe links in your next emails move to your subdomain.
+								{sharedDomain && (
+									<>
+										{" "}
+										Your website still opens at <code>your-newsletter.{sharedDomain}</code>
+									</>
+								)}
+								{sharedDomain ? ", and" : " The"} emails you already sent keep their links. If your DNS is on Cloudflare, turn off the
+								proxy (the orange cloud) for the CNAME record.
+							</p>
+							<p>
+								Keep the CNAME record: without it, your website and the links in your emails stop working, and the card says so. A newsletter
+								has one domain at a time. Removing it puts your website and the links in your next emails back where they were. Links in
+								emails you already sent keep working as long as the subdomain points at Clicksender.
+							</p>
+						</>
+					)}
+
+					<h2 id="analytics">Analytics</h2>
+					<p>
+						Your website can load Google Analytics, Google Tag Manager and the Meta pixel: paste their IDs in the Analytics card of the{" "}
+						<LinkApp href="/newsletters/website">Website page</LinkApp>, and each signup on your website reaches them as an event.{" "}
+						<Link href={getHelpHref("website-analytics")}>Website analytics</Link>
+					</p>
+
+					<h2 id="issue-pages">Issue pages</h2>
+					<p>
+						Every issue on your website gets a page at <code>/p/</code> followed by its slug, made from the subject. Change the slug in
+						the send step&apos;s On your website card before it goes out, or later in the Website tab of the campaign&apos;s page or in
+						its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page, in its Featured row.
+					</p>
+					<p>
+						The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
+						its preview text and its first picture. In the send step&apos;s On your website card, pick another of its pictures, upload
+						one, or use the card Clicksender draws with the title, and give the page a title and a description of its own: a subject
+						written for the inbox can have a title written for the web. Left empty, they stay the subject and the preview text. When
+						several issues start with the same picture, like a banner, their cards on your website show the drawn card instead, unless
+						you pick that picture for them.
+					</p>
+					<p>
+						Under its title, the page says who wrote it: &ldquo;By&rdquo; and the name of the issue&apos;s{" "}
+						<Link href={getHelpHref("writing", "author")}>author</Link>, after their picture, when they show on the web. Otherwise, your
+						From name and photo, linked to your author page. An author&apos;s email never shows.
+					</p>
+					<p>
+						The send step decides where each issue goes. An email-only issue never gets a page, and a web-only issue goes on the
+						website without an email.{" "}
+						<Link href={getHelpHref("sending", "where")}>Email, web or both</Link>
+					</p>
+					<p>
+						An issue&apos;s page has its <Link href={getHelpHref("writing", "sections")}>sections</Link> set to show on the web, for every
+						visitor, and none set to email only. Your website doesn&apos;t know who&apos;s reading, so a section for some readers stays in
+						their emails unless you put it on the web too. Its share picture comes from the page, never from an email-only section.
+					</p>
+
+					<h2 id="edit-page">Changing a page after it&apos;s out</h2>
+					<p>
+						Edit web page, at the top of a sent issue&apos;s page or in its <strong>⋯</strong> menu in your{" "}
+						<LinkApp href="/campaigns">campaigns</LinkApp>, opens its page in the editor: its title and description at the top, as the
+						page shows them, then its content. Beside them, its card as your website and link previews show it, with its picture to
+						pick, its address, and Pin to top. Preview shows the page as your website will, on a desktop or a phone, in your
+						website&apos;s theme. Update page puts your changes on your website at once, and the email stays as it was sent, in
+						inboxes and in its report. Readers who click Read online in it see the page as it is now.
+					</p>
+					<FigureHelp
+						src="/help/website/web-page.webp"
+						alt="A sent issue's web page in the editor: its title and description over its content, and beside them its card as link previews show it, its pictures to pick from, its address, Pin to top and Remove from website."
+						caption="Changing an issue's page"
+					/>
+					<p>
+						It&apos;s also how a page can differ from its email: take out what only fits an inbox, like a banner or a line asking to
+						reply, add a link, or fix a typo. Restore the email&apos;s content, in the page&apos;s <strong>⋯</strong> menu, brings the
+						email&apos;s back.
+						{isCloud() &&
+							" The content check reads each change before it goes live: one it would hold stays off your website, and the page keeps what it showed."}{" "}
+						AI assistants and the API change pages too, with update_campaign_archive.
+					</p>
+
+					<h2 id="remove-issue">Removing an issue</h2>
+					<p>
+						Remove from website, in an issue&apos;s <strong>⋯</strong> menu on the <LinkApp href="/campaigns">Campaigns page</LinkApp>, on
+						its own page or in its web page&apos;s editor, takes it off your website: its page stops working, and it leaves the home
+						page and the sitemap. This can&apos;t be undone.
+					</p>
+					<p>
+						An issue you also sent by email stays in your campaigns with its report, as email only, and the Read online link in its
+						emails stops working. A web-only issue has nothing left, so it leaves your campaigns too. With no issue left on it, your
+						website goes offline until the next one, as before your first.
 					</p>
 				</>
 			)}
 
-			<h2 id="analytics">Analytics</h2>
-			<p>
-				Your website can load Google Analytics, Google Tag Manager and the Meta pixel: paste their IDs in the Analytics card of the{" "}
-				<LinkApp href="/newsletters/website">Website page</LinkApp>, and each signup on your website reaches them as an event.{" "}
-				<Link href={getHelpHref("website-analytics")}>Website analytics</Link>
-			</p>
-
-			<h2 id="issue-pages">Issue pages</h2>
-			<p>
-				Every issue on your website gets a page at <code>/p/</code> followed by its slug, made from the subject. Change the slug in
-				the send step&apos;s On your website card before it goes out, or later in the Website tab of the campaign&apos;s page or in
-				its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page, in its Featured row.
-			</p>
-			<p>
-				The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
-				its preview text and its first picture. In the send step&apos;s On your website card, pick another of its pictures, upload
-				one, or use the card Clicksender draws with the title, and give the page a title and a description of its own: a subject
-				written for the inbox can have a title written for the web. Left empty, they stay the subject and the preview text. When
-				several issues start with the same picture, like a banner, their cards on your website show the drawn card instead, unless
-				you pick that picture for them.
-			</p>
-			<p>
-				Under its title, the page says who wrote it: &ldquo;By&rdquo; and the name of the issue&apos;s{" "}
-				<Link href={getHelpHref("writing", "author")}>author</Link>, after their picture, when they show on the web. Otherwise, your
-				From name and photo, linked to your author page. An author&apos;s email never shows.
-			</p>
-			<p>
-				The send step decides where each issue goes. An email-only issue never gets a page, and a web-only issue goes on the
-				website without an email.{" "}
-				<Link href={getHelpHref("sending", "where")}>Email, web or both</Link>
-			</p>
-			<p>
-				An issue&apos;s page has its <Link href={getHelpHref("writing", "sections")}>sections</Link> set to show on the web, for every
-				visitor, and none set to email only. Your website doesn&apos;t know who&apos;s reading, so a section for some readers stays in
-				their emails unless you put it on the web too. Its share picture comes from the page, never from an email-only section.
-			</p>
-
-			<h2 id="edit-page">Changing a page after it&apos;s out</h2>
-			<p>
-				Edit web page, at the top of a sent issue&apos;s page or in its <strong>⋯</strong> menu in your{" "}
-				<LinkApp href="/campaigns">campaigns</LinkApp>, opens its page in the editor: its title and description at the top, as the
-				page shows them, then its content. Beside them, its card as your website and link previews show it, with its picture to
-				pick, its address, and Pin to top. Preview shows the page as your website will, on a desktop or a phone, in your
-				website&apos;s theme. Update page puts your changes on your website at once, and the email stays as it was sent, in
-				inboxes and in its report. Readers who click Read online in it see the page as it is now.
-			</p>
-			<FigureHelp
-				src="/help/website/web-page.webp"
-				alt="A sent issue's web page in the editor: its title and description over its content, and beside them its card as link previews show it, its pictures to pick from, its address, Pin to top and Remove from website."
-				caption="Changing an issue's page"
-			/>
-			<p>
-				It&apos;s also how a page can differ from its email: take out what only fits an inbox, like a banner or a line asking to
-				reply, add a link, or fix a typo. Restore the email&apos;s content, in the page&apos;s <strong>⋯</strong> menu, brings the
-				email&apos;s back.
-				{isCloud() &&
-					" The content check reads each change before it goes live: one it would hold stays off your website, and the page keeps what it showed."}{" "}
-				AI assistants and the API change pages too, with update_campaign_archive.
-			</p>
-
-			<h2 id="remove-issue">Removing an issue</h2>
-			<p>
-				Remove from website, in an issue&apos;s <strong>⋯</strong> menu on the <LinkApp href="/campaigns">Campaigns page</LinkApp>, on
-				its own page or in its web page&apos;s editor, takes it off your website: its page stops working, and it leaves the home
-				page and the sitemap. This can&apos;t be undone.
-			</p>
-			<p>
-				An issue you also sent by email stays in your campaigns with its report, as email only, and the Read online link in its
-				emails stops working. A web-only issue has nothing left, so it leaves your campaigns too. With no issue left on it, your
-				website goes offline until the next one, as before your first.
-			</p>
-
 			<h2 id="signups">How people sign up</h2>
 			<ul>
-				<li>
-					<strong>On your website</strong>: the signup form on the home page, and a popup on issue pages that opens once the reader is
-					into the issue. Closed, it stays away for two weeks.
-				</li>
+				{hasWebsites && (
+					<li>
+						<strong>On your website</strong>: the signup form on the home page, and a popup on issue pages that opens once the reader is
+						into the issue. Closed, it stays away for two weeks.
+					</li>
+				)}
 				<li>
 					<strong>On your own site</strong>: paste a form from{" "}
 					<LinkApp href="/newsletters/form">Signup forms</LinkApp>, in the newsletter&apos;s settings, where it sits or as a popup.{" "}

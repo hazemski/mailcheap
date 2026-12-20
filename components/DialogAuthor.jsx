@@ -15,17 +15,18 @@ import { MAX_EMAIL_LENGTH } from "@/lib/validation";
 // their bio and own social links on their author page, and where they show. suggestion: what a first author starts
 // with, the signed-in user's name and address. onSave and onRemove (admins, for an author already there) answer
 // { error } when it didn't go through.
-export default function DialogAuthor({ isOpen, onOpenChange, author, suggestion, onSave, onRemove }) {
+// isWebsiteOn: false leaves out what only the newsletter's website shows: the bio, the social links and the byline there.
+export default function DialogAuthor({ isOpen, onOpenChange, author, suggestion, onSave, onRemove, isWebsiteOn = true }) {
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-md">
-				<FormAuthor author={author} suggestion={suggestion} onSave={onSave} onRemove={onRemove} />
+				<FormAuthor author={author} suggestion={suggestion} onSave={onSave} onRemove={onRemove} isWebsiteOn={isWebsiteOn} />
 			</DialogContent>
 		</Dialog>
 	);
 }
 
-function FormAuthor({ author, suggestion, onSave, onRemove }) {
+function FormAuthor({ author, suggestion, onSave, onRemove, isWebsiteOn }) {
 	const [values, setValues] = useState(() => ({
 		name: author?.name ?? suggestion?.name ?? "",
 		email: author?.email ?? suggestion?.email ?? "",
@@ -111,34 +112,40 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 					/>
 					<span className="text-xs text-pretty text-muted-foreground">Replies go here. It never shows on your issues or their pages.</span>
 				</label>
-				<label className="flex flex-col gap-1.5">
-					<span className="text-sm font-medium">Bio</span>
-					<Input
-						value={values.bio}
-						onChange={(event) => set("bio", event.target.value)}
-						placeholder="I write about building small software companies."
-						maxLength={MAX_AUTHOR_BIO_LENGTH}
-						autoComplete="off"
-					/>
-					<span className="text-xs text-pretty text-muted-foreground">Under their name on their author page</span>
-				</label>
-				<div className="flex flex-col gap-1.5">
-					<span className="text-sm font-medium">Social links</span>
-					<InputSocialLinks
-						ref={socialsRef}
-						value={values.socialLinks}
-						onChange={(links) => set("socialLinks", links)}
-					/>
-					<span className="text-xs text-pretty text-muted-foreground">Their own profiles on their author page</span>
-				</div>
+				{isWebsiteOn && (
+					<>
+						<label className="flex flex-col gap-1.5">
+							<span className="text-sm font-medium">Bio</span>
+							<Input
+								value={values.bio}
+								onChange={(event) => set("bio", event.target.value)}
+								placeholder="I write about building small software companies."
+								maxLength={MAX_AUTHOR_BIO_LENGTH}
+								autoComplete="off"
+							/>
+							<span className="text-xs text-pretty text-muted-foreground">Under their name on their author page</span>
+						</label>
+						<div className="flex flex-col gap-1.5">
+							<span className="text-sm font-medium">Social links</span>
+							<InputSocialLinks
+								ref={socialsRef}
+								value={values.socialLinks}
+								onChange={(links) => set("socialLinks", links)}
+							/>
+							<span className="text-xs text-pretty text-muted-foreground">Their own profiles on their author page</span>
+						</div>
+					</>
+				)}
 			</div>
 			<div className="flex flex-col gap-1 rounded-lg p-1 shadow-border">
-				<RowShown
-					label="Show on the web"
-					description="Under the title of their issues' pages"
-					isChecked={values.showOnWeb}
-					onChange={(isChecked) => set("showOnWeb", isChecked)}
-				/>
+				{isWebsiteOn && (
+					<RowShown
+						label="Show on the web"
+						description="Under the title of their issues' pages"
+						isChecked={values.showOnWeb}
+						onChange={(isChecked) => set("showOnWeb", isChecked)}
+					/>
+				)}
 				<RowShown
 					label="Show in emails"
 					description="At the top of their issues' emails"

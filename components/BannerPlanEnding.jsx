@@ -15,7 +15,7 @@ export default function BannerPlanEnding({ account }) {
 			>
 				<p className="min-w-0 truncate text-[13px] font-medium sm:text-sm">
 					Your plan ends on {formatDate(account.cancelAt)}
-					<span className="hidden font-normal text-background/60 md:inline"> · Then sending stops, and your website and forms go offline</span>
+					<span className="hidden font-normal text-background/60 md:inline"> · Then sending stops, and your forms go offline</span>
 				</p>
 				<form action={keepPlan}>
 					<ButtonSubmit size="sm" variant="secondary">

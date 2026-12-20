@@ -161,33 +161,35 @@ export default function PanelSend({
 
 	return (
 		<div className="flex flex-col gap-6">
-			<CardSettings title="Where it goes">
-				<div className="flex flex-col gap-3 p-3">
-					<div role="radiogroup" aria-label="Where it goes" className="grid gap-2 sm:grid-cols-3">
-						{PUBLISH_OPTIONS.map(({ value, label, description }) => (
-							<CardChoice
-								key={value}
-								icon={PUBLISH_ICONS[value]}
-								title={label}
-								description={description}
-								isSelected={publishTo === value}
-								isDisabled={(value === "web" && !isWebsiteOn && publishTo !== "web") || isChangingPublishTo}
-								onSelect={() => onPublishToChange(value)}
-							/>
-						))}
+			{(isWebsiteOn || publishTo === "web") && (
+				<CardSettings title="Where it goes">
+					<div className="flex flex-col gap-3 p-3">
+						<div role="radiogroup" aria-label="Where it goes" className="grid gap-2 sm:grid-cols-3">
+							{PUBLISH_OPTIONS.map(({ value, label, description }) => (
+								<CardChoice
+									key={value}
+									icon={PUBLISH_ICONS[value]}
+									title={label}
+									description={description}
+									isSelected={publishTo === value}
+									isDisabled={(value === "web" && !isWebsiteOn && publishTo !== "web") || isChangingPublishTo}
+									onSelect={() => onPublishToChange(value)}
+								/>
+							))}
+						</div>
+						{!isWebsiteOn && (
+							<p className="px-1 text-sm text-pretty text-muted-foreground">
+								Your website is off, so issues only go out by email.{" "}
+								{websiteHref && (
+									<Link href={websiteHref} className="font-medium text-foreground underline underline-offset-4">
+										Turn it on
+									</Link>
+								)}
+							</p>
+						)}
 					</div>
-					{!isWebsiteOn && (
-						<p className="px-1 text-sm text-pretty text-muted-foreground">
-							Your website is off, so issues only go out by email.{" "}
-							{websiteHref && (
-								<Link href={websiteHref} className="font-medium text-foreground underline underline-offset-4">
-									Turn it on
-								</Link>
-							)}
-						</p>
-					)}
-				</div>
-			</CardSettings>
+				</CardSettings>
+			)}
 
 			{isEmail && (
 				<CardSettings title="Who gets it" stagger={1}>
@@ -343,7 +345,7 @@ export default function PanelSend({
 										<DialogDescription>
 											{scheduledTime ? `It goes out now instead of ${scheduledTime}.` : "Most engaged contacts receive it first."}
 											{sending.sendRecipients < sending.issueAudience && " Send it to more later from its page."}
-											{publishTo === "email" && " It won't be on your website."}
+											{publishTo === "email" && isWebsiteOn && " It won't be on your website."}
 										</DialogDescription>
 									</>
 								) : (

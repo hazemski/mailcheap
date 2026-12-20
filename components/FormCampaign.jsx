@@ -132,6 +132,7 @@ export default function FormCampaign({
 	const author = authors.find(({ id }) => id === authorId) ?? null;
 	const byline = useMemo(() => getAuthorByline(author, "email"), [author]);
 	const authorPicker = {
+		isWebsiteOn: Boolean(newsletter.archiveEnabled),
 		authors,
 		authorId: author?.id ?? null,
 		suggestion: authorSuggestion,
@@ -250,7 +251,7 @@ export default function FormCampaign({
 		[format, deferredValues, newsletter, byline]
 	);
 	const previewHtml = useMemo(() => toPreviewFrame(rendered.html), [rendered.html]);
-	const sections = useSections({ campaignId: campaign._id, segments });
+	const sections = useSections({ campaignId: campaign._id, segments, isWebsiteOn: Boolean(newsletter.archiveEnabled) });
 	const isWithSections = format === "rich" && hasSections(deferredValues.body);
 	// The preview's readers for an issue with sections: as one of its contacts, their tags and segments, or as any reader a
 	// section names, all called Jane. Only its live segments count: one deleted shows its sections to nobody.
@@ -982,7 +983,7 @@ function ButtonRow({ icon: Icon, title, description, onClick, isDisabled = false
 // until the page brings it back; every tag and segment with how many of the draft's readers each picks, null when
 // that can't be read; how many of them a tag or a segment picks, or everyone without one, null for a segment the
 // newsletter doesn't have; and the segment editor, whose new segment the section picks.
-function useSections({ campaignId, segments }) {
+function useSections({ campaignId, segments, isWebsiteOn }) {
 	const router = useRouter();
 	const [made, setMade] = useState([]);
 	const [picking, setPicking] = useState(null);
@@ -1003,8 +1004,8 @@ function useSections({ campaignId, segments }) {
 	);
 
 	const context = useMemo(
-		() => ({ segments: all, countAll, countReaders, newSegment: (onSaved) => setPicking({ onSaved }) }),
-		[all, countAll, countReaders]
+		() => ({ segments: all, countAll, countReaders, newSegment: (onSaved) => setPicking({ onSaved }), isWebsiteOn }),
+		[all, countAll, countReaders, isWebsiteOn]
 	);
 
 	return {

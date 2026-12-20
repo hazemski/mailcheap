@@ -125,7 +125,7 @@ const DESIGN_PATH = getSectionPath(DESIGN_SECTION.id);
 const STEPS = {
 	design: {
 		title: "Choose your design",
-		description: "Pick the look of your website and emails. You can change it anytime.",
+		description: "Pick the look of your emails. You can change it anytime.",
 		href: DESIGN_PATH,
 		action: "Open design",
 	},

@@ -236,8 +236,6 @@ const INCLUDED = [
 	"Scheduling",
 	"Automations",
 	"Segments",
-	"Website",
-	"Your own domain",
 	"Signup forms",
 	"Welcome emails",
 	"Imports",
