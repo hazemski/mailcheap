@@ -16,6 +16,7 @@ before(async () => {
 		websiteEditorPage: await import("../app/(app)/newsletters/website/editor/page.js"),
 		runAction: (await import("../lib/actions/run-action.js")).runAction,
 		archive: await import("../lib/archive-data.js"),
+		rssRoute: await import("../app/archive/[slug]/rss/route.js"),
 		sendingRules: await import("../lib/sending-rules.js"),
 		Account: (await import("../models/Account.js")).default,
 		Campaign: (await import("../models/Campaign.js")).default,
@@ -90,6 +91,8 @@ describe("nothing is published", () => {
 		const newsletter = await stored(user);
 		assert.equal(m.sendingRules.getIssueWebUrl({ campaign, newsletter }), null, "no Read online link");
 		assert.equal(await m.archive.getArchiveNewsletter(user.slug), null, "no website");
+		const feed = await m.rssRoute.GET(new Request(`http://localhost:3000/archive/${user.slug}/rss`), { params: Promise.resolve({ slug: user.slug }) });
+		assert.equal(feed.status, 404, "no RSS feed");
 	});
 });
 
@@ -107,7 +110,7 @@ describe("the help center", () => {
 		const { buildSearchIndex } = await import("../lib/search-index.js");
 		const hrefs = (await buildSearchIndex({ env: { MAILCHEAP_CLOUD: "true" } })).map(({ href }) => href);
 		assert.ok(hrefs.includes("/help/website#form-on-your-site"), "signup forms stay");
-		for (const id of ["website", "own-domain", "analytics", "issue-pages"]) assert.equal(hrefs.includes(`/help/website#${id}`), false, id);
+		for (const id of ["website", "own-domain", "analytics", "issue-pages", "rss"]) assert.equal(hrefs.includes(`/help/website#${id}`), false, id);
 		assert.equal(hrefs.some((href) => href.startsWith("/help/website-analytics")), false);
 	});
 });
